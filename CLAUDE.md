@@ -95,7 +95,7 @@ The two are kept semantically identical and cross-checked:
   predicates, and safety filter are line-for-line mirrors;
 - `pe_run --parity` (C++) vs `pe-parity` (Python) must print matching lines
   for the same 5 fixed starts, per game (`--game`) and per stack
-  (`--controller scripted|bt_safe`); CI runs all six. `bt_safe` runs the policy
+  (`--controller scripted|bt_safe`); CI runs `scripts/ci_parity.sh` (14 checks). `bt_safe` runs the policy
   through the same ONNX file + ORT version on both sides, so it is exact too;
 - the C++ runner can consume Python's exact start states (`--starts-file`, dumped
   by `eval.dump_starts`) so aggregate metrics match, not just single rollouts.
