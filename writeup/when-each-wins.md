@@ -732,6 +732,8 @@ on the `pe-robust` JSONs.
 
 ![preset ladder](figures/robust_presets.png)
 
+*This figure uses the defender law with the old `park` fallback (see §7.4).*
+
 | `assault` | scripted | scripted + shield | gate | gate + shield | policy alone |
 |---|---|---|---|---|---|
 | perfect | 0.787 | 0.727 | 0.813 | 0.767 | 0.067 |
@@ -768,6 +770,8 @@ or without the shield.
 ### 8.2 The latency cliff and `latency_budget`
 
 ![state latency](figures/robust_latency.png)
+
+*This figure uses the defender law with the old `park` fallback (see §7.4).*
 
 State latency is the axis that decides the outcome. `assault` scripted falls
 0.787, 0.680, 0.493, 0.273, 0.107 at 0, 20, 40, 60, 80 ms; `tag` scripted
@@ -921,6 +925,8 @@ tag scripted from 0.560 to 0.020 (0.113 with the shield).
 ### 8.7 The control period, and a missile-fuel artefact
 
 ![control period](figures/robust_control_rate.png)
+
+*This figure uses the defender law with the old `park` fallback (see §7.4).*
 
 The control-rate axis varies the control period with the wall-clock episode
 length, and capture checking at substep rate, held fixed. Running it on the
