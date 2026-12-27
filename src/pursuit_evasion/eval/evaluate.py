@@ -29,6 +29,8 @@ from ..scripted.pursuers import InterceptPursuers
 from ..train.imitation import terminal_intercept_starts
 from .scenarios import BatchReport, run_batch
 
+WRITEUP = Path("writeup/when-each-wins.md")  # relative to the repo root
+
 
 def _fmt(x, nan="—"):
     import math
@@ -47,12 +49,16 @@ def _md_table(section: dict, title: str) -> str:
     return f"**{title}**\n\n" + "\n".join(rows) + "\n"
 
 
+def _tables(results: dict) -> str:
+    return (_md_table(results["full_chase"], "Full chase (random open-arena starts)") + "\n"
+            + _md_table(results["terminal_intercept"], "Terminal intercept (endgame starts)"))
+
+
 def write_writeup_tables(results: dict, writeup: Path):
     """Replace the AUTOFILL marker in the writeup with generated results tables."""
     if not writeup.exists():
         return
-    block = (_md_table(results["full_chase"], "Full chase (random open-arena starts)")
-             + "\n" + _md_table(results["terminal_intercept"], "Terminal intercept (endgame starts)"))
+    block = _tables(results)
     text = writeup.read_text()
     marker = "<!-- RESULTS:AUTOFILL -->"
     if marker in text:
@@ -99,7 +105,8 @@ def build_pursuer_controllers(models: Path):
     return ctrls
 
 
-def run_tournament(models: Path, episodes: int, seed0: int, out: Path):
+def run_tournament(models: Path, episodes: int, seed0: int, out: Path,
+                   update_writeup: bool = False):
     arena, episode = ArenaConfig(), EpisodeConfig()
     ctrls = build_pursuer_controllers(models)
     results = {"full_chase": {}, "terminal_intercept": {}}
@@ -127,8 +134,11 @@ def run_tournament(models: Path, episodes: int, seed0: int, out: Path):
     if "bt_gated" in full_reports:
         nf = full_reports["bt_gated"].save_failures(out / "failures_bt_gated.json")
         print(f"\n[eval] saved {nf} replayable BT-gated failures -> {out}/failures_bt_gated.json")
-    write_writeup_tables(results, Path("writeup/when-each-wins.md"))
-    print(f"[eval] wrote {out}/results.json and refreshed writeup tables")
+    (out / "results_tables.md").write_text(_tables(results))
+    print(f"[eval] wrote {out}/results.json and {out}/results_tables.md")
+    if update_writeup:
+        write_writeup_tables(results, WRITEUP)
+        print(f"[eval] updated the tables in {WRITEUP}")
     return results
 
 
@@ -138,8 +148,11 @@ def main(argv=None):
     p.add_argument("--episodes", type=int, default=200)
     p.add_argument("--seed", type=int, default=10_000)
     p.add_argument("--out", default="results")
+    p.add_argument("--update-writeup", action="store_true",
+                   help=f"also replace the generated tables in {WRITEUP}")
     args = p.parse_args(argv)
-    run_tournament(Path(args.models), args.episodes, args.seed, Path(args.out))
+    run_tournament(Path(args.models), args.episodes, args.seed, Path(args.out),
+                   args.update_writeup)
     return 0
 
 
