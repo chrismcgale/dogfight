@@ -5,7 +5,7 @@ gate point at the current position of the asset. The new rule (``adaptive``, the
 default) pursues the threat if the asset is static, and guards the predicted
 position of the asset if it moves. This script runs both rules in ``assault`` and
 ``escort`` on the same seeded starts, against the scripted attackers. It also
-rebuilds the removed defender gate on top of the new law, to measure what a
+rebuilds the removed defender gate on top of the new rule, to measure what a
 learned policy adds.
 
     uv run python scripts/reproduce.py            # print the table, write JSON
@@ -104,18 +104,24 @@ def differences(result, expected):
             for k in sorted(set(got) | set(want)) if got.get(k) != want.get(k)]
 
 
+def label(name):
+    """Printed name of an arm. The JSON keys keep "law"."""
+    return name.replace("_law", "_rule")
+
+
 def table(result):
     print(f"seeds {result['seed0']}-{result['seed0'] + result['episodes'] - 1}, "
           f"n = {result['episodes']} paired episodes per game, scripted attackers")
     for game, section in result["games"].items():
         print(f"\n{game}: defender win rate [95% Wilson]")
         for name, arm in section["arms"].items():
-            print(f"  {name:<18} {arm['rate']:.3f} [{arm['ci95'][0]:.3f}, {arm['ci95'][1]:.3f}]")
+            lo, hi = arm["ci95"]
+            print(f"  {label(name):<18} {arm['rate']:.3f} [{lo:.3f}, {hi:.3f}]")
         print("  paired difference [95% bootstrap]")
         for name, d in section["deltas"].items():
             lo, hi = d["ci95"]
             note = "  (interval includes no difference)" if lo <= 0 <= hi else ""
-            print(f"  {name:<28} {d['delta']:+.3f} [{lo:+.3f}, {hi:+.3f}]{note}")
+            print(f"  {label(name):<28} {d['delta']:+.3f} [{lo:+.3f}, {hi:+.3f}]{note}")
 
 
 def main(argv=None):

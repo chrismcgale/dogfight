@@ -4325,14 +4325,14 @@ L 459.869826 286.7
   </g>
   <g id="legend_1">
    <g id="line2d_132">
-    <path d="M 49.892828 324.498 
-L 56.692828 324.498 
-L 63.492828 324.498 
+    <path d="M 48.465094 324.498 
+L 55.265094 324.498 
+L 62.065094 324.498 
 " style="fill: none; stroke: #d55e00; stroke-width: 0.9; stroke-linecap: square"/>
    </g>
    <g id="text_29">
-    <!-- defenders, old law -->
-    <g transform="translate(70.292828 327.473) scale(0.085 -0.085)">
+    <!-- defenders, old rule -->
+    <g transform="translate(68.865094 327.473) scale(0.085 -0.085)">
      <defs>
       <path id="STIXGeneral-Regular-56" d="M 998 1926 
 L 1664 1523 
@@ -4369,6 +4369,37 @@ Q 723 2253 796 2128
 Q 870 2003 998 1926 
 z
 " transform="scale(0.015625)"/>
+      <path id="STIXGeneral-Regular-58" d="M 3072 320 
+L 3072 230 
+Q 2573 96 2195 -58 
+L 2163 -38 
+L 2163 486 
+L 2150 486 
+Q 1747 -64 1235 -64 
+Q 870 -64 662 160 
+Q 454 384 454 755 
+L 454 2362 
+Q 454 2598 371 2688 
+Q 288 2778 58 2790 
+L 58 2880 
+L 992 2880 
+L 992 813 
+Q 992 595 1123 451 
+Q 1254 307 1446 307 
+Q 1760 307 1984 506 
+Q 2067 582 2099 649 
+Q 2131 717 2131 877 
+L 2131 2355 
+Q 2131 2605 2041 2678 
+Q 1952 2752 1658 2771 
+L 1658 2880 
+L 2669 2880 
+L 2669 685 
+Q 2669 461 2742 390 
+Q 2816 320 3034 320 
+L 3072 320 
+z
+" transform="scale(0.015625)"/>
      </defs>
      <use xlink:href="#STIXGeneral-Regular-47"/>
      <use xlink:href="#STIXGeneral-Regular-48" transform="translate(50 0)"/>
@@ -4385,9 +4416,10 @@ z
      <use xlink:href="#STIXGeneral-Regular-4f" transform="translate(485.3125 0)"/>
      <use xlink:href="#STIXGeneral-Regular-47" transform="translate(513.109375 0)"/>
      <use xlink:href="#STIXGeneral-Regular-3" transform="translate(563.109375 0)"/>
-     <use xlink:href="#STIXGeneral-Regular-4f" transform="translate(588.109375 0)"/>
-     <use xlink:href="#STIXGeneral-Regular-44" transform="translate(615.90625 0)"/>
-     <use xlink:href="#STIXGeneral-Regular-5a" transform="translate(657.015625 0)"/>
+     <use xlink:href="#STIXGeneral-Regular-55" transform="translate(588.109375 0)"/>
+     <use xlink:href="#STIXGeneral-Regular-58" transform="translate(623.8125 0)"/>
+     <use xlink:href="#STIXGeneral-Regular-4f" transform="translate(673.8125 0)"/>
+     <use xlink:href="#STIXGeneral-Regular-48" transform="translate(701.609375 0)"/>
     </g>
    </g>
    <g id="line2d_133">
@@ -4397,7 +4429,7 @@ L 154.376422 324.498
 " style="fill: none; stroke: #0072b2; stroke-width: 0.9; stroke-linecap: square"/>
    </g>
    <g id="text_30">
-    <!-- defenders, new law -->
+    <!-- defenders, new rule -->
     <g transform="translate(161.176422 327.473) scale(0.085 -0.085)">
      <use xlink:href="#STIXGeneral-Regular-47"/>
      <use xlink:href="#STIXGeneral-Regular-48" transform="translate(50 0)"/>
@@ -4414,20 +4446,21 @@ L 154.376422 324.498
      <use xlink:href="#STIXGeneral-Regular-48" transform="translate(485.3125 0)"/>
      <use xlink:href="#STIXGeneral-Regular-5a" transform="translate(527.8125 0)"/>
      <use xlink:href="#STIXGeneral-Regular-3" transform="translate(600.015625 0)"/>
-     <use xlink:href="#STIXGeneral-Regular-4f" transform="translate(625.015625 0)"/>
-     <use xlink:href="#STIXGeneral-Regular-44" transform="translate(652.8125 0)"/>
-     <use xlink:href="#STIXGeneral-Regular-5a" transform="translate(693.921875 0)"/>
+     <use xlink:href="#STIXGeneral-Regular-55" transform="translate(625.015625 0)"/>
+     <use xlink:href="#STIXGeneral-Regular-58" transform="translate(660.71875 0)"/>
+     <use xlink:href="#STIXGeneral-Regular-4f" transform="translate(710.71875 0)"/>
+     <use xlink:href="#STIXGeneral-Regular-48" transform="translate(738.515625 0)"/>
     </g>
    </g>
    <g id="line2d_134">
-    <path d="M 234.797047 324.498 
-L 241.597047 324.498 
-L 248.397047 324.498 
+    <path d="M 236.224782 324.498 
+L 243.024782 324.498 
+L 249.824782 324.498 
 " style="fill: none; stroke-dasharray: 3.33,1.44; stroke-dashoffset: 0; stroke: #000000; stroke-width: 0.9"/>
    </g>
    <g id="text_31">
     <!-- attackers -->
-    <g transform="translate(255.197047 327.473) scale(0.085 -0.085)">
+    <g transform="translate(256.624782 327.473) scale(0.085 -0.085)">
      <defs>
       <path id="STIXGeneral-Regular-57" d="M 1702 493 
 L 1786 422 
@@ -4504,14 +4537,14 @@ z
     </g>
    </g>
    <g id="line2d_135">
-    <path d="M 293.695407 324.498 
-L 300.495407 324.498 
-L 307.295407 324.498 
+    <path d="M 295.123141 324.498 
+L 301.923141 324.498 
+L 308.723141 324.498 
 " style="fill: none; stroke: #009e73; stroke-width: 2.5; stroke-linecap: square"/>
    </g>
    <g id="text_32">
     <!-- convoy -->
-    <g transform="translate(314.095407 327.473) scale(0.085 -0.085)">
+    <g transform="translate(315.523141 327.473) scale(0.085 -0.085)">
      <defs>
       <path id="STIXGeneral-Regular-59" d="M 3053 2880 
 L 3053 2784 
@@ -4557,12 +4590,12 @@ L 3 3
 " style="stroke: #000000; stroke-width: 1.6"/>
     </defs>
     <g>
-     <use xlink:href="#m94ed399c1e" x="353.739938" y="324.498" style="stroke: #000000; stroke-width: 1.6"/>
+     <use xlink:href="#m94ed399c1e" x="355.167672" y="324.498" style="stroke: #000000; stroke-width: 1.6"/>
     </g>
    </g>
    <g id="text_33">
     <!-- attacker stopped -->
-    <g transform="translate(367.339938 327.473) scale(0.085 -0.085)">
+    <g transform="translate(368.767672 327.473) scale(0.085 -0.085)">
      <defs>
       <path id="STIXGeneral-Regular-53" d="M 1018 2931 
 L 1018 2438 

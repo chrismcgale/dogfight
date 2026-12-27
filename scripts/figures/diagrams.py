@@ -79,9 +79,9 @@ def runtimes():
                                     "safety.hpp", "MuJoCo C API"])):
         ax.text(0.2, y + 0.9, title, fontsize=10, ha="left")
         for k, (x, stage, name) in enumerate(zip(xs, stages, names, strict=True)):
-            box(ax, x, y, 1.9, 0.95, f"{stage}\n{name}")
+            box(ax, x, y, 2.04, 0.95, f"{stage}\n{name}", size=8)
             if k:
-                arrow(ax, (xs[k - 1] + 0.95, y), (x - 0.95, y))
+                arrow(ax, (xs[k - 1] + 1.02, y), (x - 1.02, y))
     box(ax, 6, 3.1, 10.8, 0.95,
         "parity check, same five starts in both runtimes: win, steps, policy ticks and filter "
         "counts equal;\ntrajectory checksum within 1e-4",
