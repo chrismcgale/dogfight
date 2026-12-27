@@ -82,11 +82,14 @@ gate picks one source for each agent at each control step. A grey box gives the 
 
 | game (win) | scripted | policy alone | gated | gated + safety filter |
 |---|---|---|---|---|
-@@GAMES@@
+| `tag` (both tagged) | 0.46 | 0.20 | 0.19 | 0.42 |
+| `assault` (asset held) | 0.78 | 0.04 | 0.78 | 0.83 |
+| `escort` (convoy held) | 0.63 | 0.25 | 0.63 | 0.59 |
 
 Conditions: n = 200 episodes, seeds 10000 to 10199, shipped models, perfect link. These are point
 estimates without intervals. In `tag` the gate still gives three regimes to the policy, and it
-loses to the scripted law. The command is
+loses to the scripted law. In the defence games the gated stack equals the scripted law, because
+those gates give nothing to a policy. The command is
 `uv run pe-games --episodes 200` (approximately 8 minutes). It writes to `results/`. The data of
 this table is in [`writeup/data/games.json`](writeup/data/games.json).
 
