@@ -48,17 +48,11 @@ jobs:
       - name: C++ unit tests
         run: ./cpp/build/pe_tests
 
-      # Every game, both stacks: scripted-vs-scripted covers dynamics/capture/
-      # breach/both scripted laws; bt_safe covers features, the gate (py_trees vs
-      # the shipped BT.CPP XML), the shield and the committed ONNX policy. All six
-      # are exact (|dchecksum| = 0, identical RL ticks and violation counts).
+      # The headline numbers: exact win counts against the committed values.
+      - name: Headline reproduction
+        run: uv run python scripts/reproduce.py --check
+
+      # All 14 checks: every game x {scripted, bt_safe}, own-team separation,
+      # and the degraded link. The script holds the list.
       - name: Cross-runtime parity
-        run: |
-          set -e
-          for game in tag assault escort; do
-            for ctrl in scripted bt_safe; do
-              uv run pe-parity --game "$game" --controller "$ctrl" | tee /tmp/py.txt
-              (cd cpp && ./build/pe_run --parity --game "$game" --controller "$ctrl") | tee /tmp/cpp.txt
-              uv run python scripts/check_parity.py /tmp/py.txt /tmp/cpp.txt
-            done
-          done
+        run: bash scripts/ci_parity.sh

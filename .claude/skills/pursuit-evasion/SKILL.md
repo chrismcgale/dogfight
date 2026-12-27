@@ -31,7 +31,9 @@ uv run python -m pursuit_evasion.train.dagger --game assault --iterations 9 --ou
 uv run python scripts/analysis/gate_vs_policy.py --game assault \
     --lineage models/sphere_law/assault_dagger_lineage.json --episodes 200 --out results/gvp.json
 uv run python -m pursuit_evasion.train.export_onnx models/assault_dagger.zip models/assault_dagger.onnx
-uv run pe-games --games tag assault escort --episodes 200   # cross-game tournament, autofills the writeup
+uv run pe-games --games tag assault escort --episodes 200   # cross-game tournament -> results/
+#   --update-writeup also replaces the tables in the writeup (pe-eval has the same flag)
+uv run python scripts/reproduce.py --check                   # headline numbers, ~1 min
 uv run pe-viz --game escort --controller bt --out escort.mp4
 uv run python -m pursuit_evasion.env.dump_arenas --check    # cpp/assets/*.xml are GENERATED
 ```
@@ -84,7 +86,7 @@ ninja -C build
 Cross-runtime validation — the CLAUDE.md invariant. Run after touching dynamics,
 observations, scripted controllers, gate predicates or the safety filter:
 ```bash
-# 1. exact same-start lines, per game x stack (CI runs all six; all exact)
+# 1. exact same-start lines, per game x stack (CI runs these through ci_parity.sh)
 uv run pe-parity --game assault --controller bt_safe > /tmp/py.txt        # repo root
 (cd cpp && ./build/pe_run --parity --game assault --controller bt_safe) > /tmp/cpp.txt
 uv run python scripts/check_parity.py /tmp/py.txt /tmp/cpp.txt
@@ -92,7 +94,7 @@ uv run python scripts/check_parity.py /tmp/py.txt /tmp/cpp.txt
 # 1b. the same under a degraded link (Python writes the corruption tape)
 uv run pe-parity --game tag --controller bt_safe --link vicon_lab --tape /tmp/tape.txt
 (cd cpp && ./build/pe_run --parity --game tag --controller bt_safe --link vicon_lab --link-tape /tmp/tape.txt)
-bash scripts/ci_parity.sh        # every check CI should run, in one go
+bash scripts/ci_parity.sh        # all 14 checks that CI runs
 
 # 2. aggregate parity per game — catches gate / ONNX / shield drift
 uv run python -m pursuit_evasion.eval.dump_starts                 # writes s_<game>.txt
@@ -209,6 +211,11 @@ XML + a gate tree.
   by the shield. State that plainly in any V&V discussion.
 
 ## Changelog / decisions (newest first)
+
+- **2026-12-27** **`pe-games` and `pe-eval` write the writeup only with
+  `--update-writeup`.** CI runs all 14 parity checks and
+  `scripts/reproduce.py --check` (exact headline win counts; after a change
+  that moves them on purpose, run it with `--write-expected`).
 
 - **2026-11-03** **CI red was the C++ compiler fusing multiply-adds.** The
   GitHub runner image moved to GCC 15.2, which targets FMA by default. A

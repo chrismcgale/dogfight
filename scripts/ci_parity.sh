@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Every cross-runtime parity check CI runs, in one place, so adding a check
 # does not need a workflow edit. Run from the repo root after building cpp/.
-#   bash scripts/ci_parity.sh            (CI: replaces the inline loop)
+#   bash scripts/ci_parity.sh            (CI runs this)
 # Each block prints both runtimes' lines and fails on the first mismatch.
 set -euo pipefail
 tmp=$(mktemp -d)

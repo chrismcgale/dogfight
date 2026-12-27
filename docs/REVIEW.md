@@ -51,8 +51,9 @@ shipped models.
   glibc libm dispatch) were wrong; the CPU also turned out to vary between
   runs (EPYC 9V45 with AVX-512, EPYC 7763 without), and the fix holds on both.
 - **CI:** this session could not edit `.github/workflows` (token without
-  `workflow` scope). New parity checks live in `scripts/ci_parity.sh`; the
-  "Cross-runtime parity" step should call it (one-line edit, Chris).
+  `workflow` scope), so CI ran only six of the parity checks until the step
+  was changed later. It now runs all 14 in `scripts/ci_parity.sh`, then
+  `scripts/reproduce.py --check` compares the headline win counts.
 - **Timing (ROADMAP #6):** `pe_bench` per-stage histograms; see ROADMAP #6.
 - **Stage 2 proposal:** `docs/STAGE2.md`.
 
@@ -437,7 +438,8 @@ Core claims, each measured not assumed:
     2026-11; it was private when this item was written), CI green on ubuntu-latest
     (pytest, arena check, C++ build+tests against fetched ORT 1.29.0,
     cross-runtime parity via `scripts/check_parity.py` — parity also holds
-    under GCC 13 on foreign hardware). Note: local `origin` stays SSH
+    under GCC 13 on foreign hardware; CI now runs `scripts/ci_parity.sh` and
+    `scripts/reproduce.py --check`). Note: local `origin` stays SSH
     (YubiKey); pushes without the key use
     `git -c credential.helper='!gh auth git-credential' push https://...`.
     Still missing: figures in the writeup (tables only), GIF.
@@ -458,7 +460,8 @@ Core claims, each measured not assumed:
   handover (law's fallback regime -> any controller) for analysis.
 - `cpp/` — mirrored runtime; **any semantic change must land in both and pass
   `pe-parity` vs `pe_run --parity` for every `--game` × `--controller
-  scripted|bt_safe`** (CLAUDE.md invariant; CI runs all six).
+  scripted|bt_safe`** (CLAUDE.md invariant; CI runs `scripts/ci_parity.sh`:
+  these six, two separation checks and six `vicon_lab` checks).
 - Tests that pin findings: `test_attacker_gate_hands_over_nothing` and
   `test_defender_gate_hands_over_nothing` (×2 runtimes each),
   `test_defender_fallback_rule_is_adaptive` (×2), `test_perfect_link_is_a_no_op`,
