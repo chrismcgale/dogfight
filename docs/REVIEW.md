@@ -16,13 +16,13 @@ shipped models.
   AVX-512 hosts, with a warning if numpy was imported first.
 - **Own-team separation in the shield (#12)**, both runtimes, default off,
   recommended on. Tag pursuers overlapped in half of all episodes; separating
-  them raises capture +0.08. Opponent separation is Chris's decision (options
+  them raises capture +0.08. Opponent separation is the owner's decision (options
   under #12).
 - **The link layer runs in C++ (#11, #14)** with exact parity through a
   Python-written corruption tape.
 - **Defender law fallback fixed (#19, writeup §7.4):** `adaptive` replaces
   `park`; scripted +0.04 assault / +0.18 escort on a fresh block. The shipped
-  escort gate lost 0.105, so (Chris's call) the defender gate's RL branch is
+  escort gate lost 0.105, so (the owner's call) the defender gate's RL branch is
   removed; the gated defender stack is now the scripted law. Analysis that
   needs the old handover uses `scripts/analysis/fallback_fill.py`.
 - **Defender retrain + gate value vs policy quality (#19, writeup §7.3).** The
@@ -264,7 +264,7 @@ Core claims, each measured not assumed:
     robustness layer came first.
 
 **Found by the 2026-09-30 review, still open**
-19. **Retrained 2026-11-03; the shipped models are unchanged (Chris's
+19. **Retrained 2026-11-03; the shipped models are unchanged (the owner's
     decision).** Defender policies retrained against the sphere law with every
     DAgger iteration kept (`models/sphere_law/`, lineage JSONs alongside).
     Gate value vs policy quality on two held-out blocks (writeup §7.3): the
@@ -289,7 +289,7 @@ Core claims, each measured not assumed:
     `adaptive` (both runtimes, parity exact, `fallback="park"` restores the
     old rule). Fresh block 30000: scripted assault +0.040, escort +0.180.
     Retrained on the new law (`models/adaptive_law/`). **New decision for
-    Chris, and it matters now:** with the new law the *shipped* escort gate
+    the owner, and it matters now:** with the new law the *shipped* escort gate
     loses -0.105 [-0.175, -0.035] (it overrides the better fallback with a
     clone of the old one), and in assault no gate adds anything. Options:
     (a) drop the defender gate (ship scripted + shield; simplest, nothing
@@ -298,7 +298,7 @@ Core claims, each measured not assumed:
         third independent block) and no assault gate;
     (c) find what that BC policy does and move it into the law, as was done
         twice already. Recommended: (a) now, (c) as the follow-up.
-    **Chris chose (a), done 2026-11-03:** the defender gate's RL branch is
+    **The owner chose (a), done 2026-11-03:** the defender gate's RL branch is
     removed in both runtimes (`scripted_fallback` routes to scripted, as on
     the attacker side; `test_defender_gate_hands_over_nothing`). The gated
     defender stack equals the scripted law (identical outcomes on 100
@@ -353,7 +353,7 @@ Core claims, each measured not assumed:
     bit-identical on 60 golden episodes before anything else changed.
     `scripts/ci_parity.sh` runs `vicon_lab` for every game x stack.
 12. **Own-team separation: built 2026-11-03, default off; separation from
-    opponents is open (Chris's decision).** `SafetyConfig.separation_m` keeps
+    opponents is open (the owner's decision).** `SafetyConfig.separation_m` keeps
     live teammates apart, brake-aware like the fence (acts on
     `(p_i + h v_i) - (p_j + h v_j)`), in both runtimes, parity exact on and off
     (CI: tag 1.5 m, escort 5 m), 7 unit tests per side. Measured
@@ -389,7 +389,7 @@ Core claims, each measured not assumed:
     first constraint any 2-4 airframe flight needs. Not switched here so this
     change moves no shipped number.
 
-    **Open — separation from opponents (Chris's decision).** Capture currently
+    **Open — separation from opponents (the owner's decision).** Capture currently
     *is* contact: tag's capture radius (0.7 m) equals two agent radii, and the
     defence games' 1.4 m is 1.4x contact. Stopping distance from top speed
     (one control period of reaction + full reverse thrust against drag): tag
@@ -439,9 +439,7 @@ Core claims, each measured not assumed:
     (pytest, arena check, C++ build+tests against fetched ORT 1.29.0,
     cross-runtime parity via `scripts/check_parity.py` — parity also holds
     under GCC 13 on foreign hardware; CI now runs `scripts/ci_parity.sh` and
-    `scripts/reproduce.py --check`). Note: local `origin` stays SSH
-    (YubiKey); pushes without the key use
-    `git -c credential.helper='!gh auth git-credential' push https://...`.
+    `scripts/reproduce.py --check`).
     Still missing: figures in the writeup (tables only), GIF.
 18. Two stale explorer artifacts predate the est-rendering (`explorer_assault_0`,
     `explorer_tag_1`); regenerate if shown.

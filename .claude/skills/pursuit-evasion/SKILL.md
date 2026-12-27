@@ -224,7 +224,7 @@ XML + a gate tree.
   policy output identical. `-ffp-contract=off` in `cpp/CMakeLists.txt` makes
   all six parity combinations exact on CI again.
 
-- **2026-11-03** **Defender gate hands over nothing (Chris's call).** After the
+- **2026-11-03** **Defender gate hands over nothing (the owner's call).** After the
   adaptive fallback, no defender policy beat the law on a fresh block and the
   shipped escort gate lost 0.105, so `scripted_fallback` now routes to
   scripted in `_defender_predicates` and `trees/gate_defenders.xml`, like the
@@ -270,7 +270,7 @@ XML + a gate tree.
   interface (desired acceleration direction); the command-to-FC-setpoint
   mapping inside it is what becomes the CRSF encoder on hardware. Migration in
   ten steps, each adding a parity line before the next; the free-joint state
-  layout change is isolated in its own step. Open for Chris: model A/B,
+  layout change is isolated in its own step. Open for the owner: model A/B,
   first- vs second-order attitude, airframe numbers, room/capture/speed, and
   whether the defence games go to whoop scale.
 
@@ -284,7 +284,7 @@ XML + a gate tree.
   +0.25 on both blocks. Scripted fills of the fallback regime show where the
   gain comes from: pure pursuit matches every assault policy (+0.06), a gate
   point on the convoy's predicted position gives escort +0.08-0.10. Writeup
-  §7.3. Shipping is Chris's call (REVIEW #19).
+  §7.3. Shipping is the owner's call (REVIEW #19).
 
 - **2026-11-03** **The link layer runs in C++ too (REVIEW #11, #14).**
   `pe/link.hpp` mirrors `env/link.py`; its random draws come from a tape that
@@ -301,7 +301,7 @@ XML + a gate tree.
   pursuers overlapped in 50% of episodes and separation *raises* their capture
   +0.08 [+0.03, +0.13]; no cell loses significantly; defenders almost never
   meet. Recommended as default with the next headline re-run (REVIEW #12).
-  Separation from opponents conflicts with capture and is Chris's call; the
+  Separation from opponents conflicts with capture and is the owner's call; the
   options and stopping-distance numbers are in REVIEW #12.
 
 - **2026-11-03** **Parity is CPU-dependent through OpenBLAS; pinned.** On an
@@ -350,13 +350,11 @@ XML + a gate tree.
   fixed an `aggregate()` crash on defence-game wins with no capture step
   (timeout/spent wins, `eval/scenarios.py`, pinned in `test_robustness`); CI
   added (`.github/workflows/ci.yml` + `scripts/check_parity.py`) and, after
-  Chris's go, repo `chrismcgale/pursuit-evasion` created (private then;
+  the owner's go, repo `chrismcgale/pursuit-evasion` created (private then;
   public, MIT, since 2026-11) — **CI green
   on the first real run** (needed `libzmq3-dev` for BT.CPP's Groot2
   publisher; ORT 1.29.0 release tarball + `-DORT_INCLUDE/-DORT_LIB` works;
-  parity holds on GCC 13/foreign hardware). Local `origin` is SSH via
-  YubiKey; headless pushes:
-  `git -c credential.helper='!gh auth git-credential' push https://...`.
+  parity holds on GCC 13/foreign hardware).
 
 - **2026-09-06** **Sim-to-real link layer + robustness sweep landed; two
   headline reversals.** `env/link.py` (Vicon/ELRS/whoop failure modes as a

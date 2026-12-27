@@ -1,7 +1,7 @@
 # STAGE2 — 6-DOF underactuated dynamics (design proposal)
 
 *Status: proposal, 2026-11-03. Nothing here is implemented. The airframe
-parameters and the attitude response model are Chris's decisions; the numbers
+parameters and the attitude response model are the owner's decisions; the numbers
 below are starting points to be measured on a real whoop, not choices. Covers
 ROADMAP #12-#15.*
 
@@ -96,7 +96,7 @@ that is parity-checked is the code that flies. Gravity is compensated by
 feed-forward; the residual (when `|F| > T_max` or the tilt clip binds) is the
 real loss of authority a quadrotor has and the point mass does not.
 
-### 2.4 Parameters to decide (Chris)
+### 2.4 Parameters to decide (owner)
 
 Starting points for a 65 mm 1S whoop, to be replaced by measured values
 (ROADMAP #20: fly one whoop, compare to the model):
@@ -194,7 +194,7 @@ Steps 1-4 can be done on the current room so that each one changes one thing.
 Step 3 is the riskiest for parity (state layout) and is isolated for that
 reason.
 
-## 6. Decisions needed from Chris
+## 6. Decisions needed from the owner
 
 1. Free joint with kinematic attitude (A, recommended) or slide joints with an
    attitude side state (B).
