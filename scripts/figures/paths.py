@@ -1,7 +1,7 @@
 """Small multiples: the same escort starts flown with the old and the new fallback rule.
 
 Seed rule (fixed before the plot): from seed 30000, the first three seeds that the
-new law wins and the old law loses, then the first seed with the opposite result.
+new rule wins and the old rule loses, then the first seed with the opposite result.
 
     uv run python scripts/figures/paths.py
 """
@@ -52,7 +52,7 @@ def main():
     handles = [line([], [], color=OLD_LAW), line([], [], color=NEW_LAW),
                line([], [], color=ATTACKER, ls="--"), line([], [], color=ASSET, lw=2.5),
                line([], [], color=ATTACKER, marker="x", ls="", mew=1.6)]
-    fig.legend(handles, ["defenders, old law", "defenders, new law", "attackers", "convoy",
+    fig.legend(handles, ["defenders, old rule", "defenders, new rule", "attackers", "convoy",
                          "attacker stopped"], loc="lower center", ncol=5, fontsize=8.5,
                bbox_to_anchor=(0.5, -0.04), columnspacing=1.0, handlelength=1.6)
     fig.tight_layout()

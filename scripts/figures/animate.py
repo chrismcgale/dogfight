@@ -1,9 +1,9 @@
 """The two README animations, drawn from seeded simulation runs.
 
-readme_episode.gif: one escort episode with the new law, in 3D. Seed: the first
-from 30000 that the new law holds with both attackers stopped.
-readme_old_new.gif: the old and new law from the same start, top view. Seed: the
-first from 30000 that the new law holds and the old law loses.
+readme_episode.gif: one escort episode with the new rule, in 3D. Seed: the first
+from 30000 that the new rule holds with both attackers stopped.
+readme_old_new.gif: the old and new rule from the same start, top view. Seed: the
+first from 30000 that the new rule holds and the old rule loses.
 
 Both play at half of real time.
 
@@ -115,11 +115,11 @@ def old_new():
     (old, new), = find_seeds("escort", lambda old, new: new.win and not old.win, 1)
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 4.6), dpi=100, sharey=True)
     fig.subplots_adjust(left=0.09, right=0.98, bottom=0.2, top=0.86, wspace=0.08)
-    legend(fig, [(OLD_LAW, "old law"), (NEW_LAW, "new law")])
+    legend(fig, [(OLD_LAW, "old rule"), (NEW_LAW, "new rule")])
     frames = []
     last = max(old.steps, new.steps)
     for step in range(last + 1):
-        for ax, ep, label in zip(axes, (old, new), ("(a) old law", "(b) new law"), strict=True):
+        for ax, ep, label in zip(axes, (old, new), ("(a) old rule", "(b) new rule"), strict=True):
             ax.clear()
             here = min(step, ep.steps)
             draw(ax, ep, here, 2)

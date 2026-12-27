@@ -1,7 +1,7 @@
 """Diagram of the two fallback rules, drawn on real states from seeded episodes.
 
 For each game: the first step, from seed 30000 upward, where a defender has no
-intercept under the new law and its attacker is more than 12 m from the asset.
+intercept under the new rule and its attacker is more than 12 m from the asset.
 
     uv run python scripts/figures/rules.py
 """

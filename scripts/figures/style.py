@@ -15,8 +15,8 @@ FIGDIR = ROOT / "writeup" / "figures"
 
 OLD_LAW = "#D55E00"     # defenders with the old `park` fallback
 NEW_LAW = "#0072B2"     # defenders with the `adaptive` fallback
-GATE = "#E69F00"        # new law + shipped DAgger policy in the fallback regime
-GATE_BC0 = "#CC79A7"    # new law + behaviour clone (DAgger iteration 0)
+GATE = "#E69F00"        # new rule + shipped DAgger policy in the fallback regime
+GATE_BC0 = "#CC79A7"    # new rule + behaviour clone (DAgger iteration 0)
 ATTACKER = "black"
 ASSET = "#009E73"       # the defended asset (static) or the convoy
 GREY = "#7f7f7f"

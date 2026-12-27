@@ -9,12 +9,12 @@ import json
 import style
 from style import GATE, GATE_BC0, GREY, NEW_LAW, OLD_LAW, plt
 
-ARMS = [("old_law", "old law", OLD_LAW), ("new_law", "new law", NEW_LAW),
-        ("new_law+gate", "new law + shipped gate", GATE),
-        ("new_law+gate_bc0", "new law + clone gate", GATE_BC0)]
-DELTAS = [("new_law - old_law", "new law - old law", NEW_LAW),
-          ("new_law+gate - new_law", "shipped gate - new law", GATE),
-          ("new_law+gate_bc0 - new_law", "clone gate - new law", GATE_BC0)]
+ARMS = [("old_law", "old rule", OLD_LAW), ("new_law", "new rule", NEW_LAW),
+        ("new_law+gate", "new rule + shipped gate", GATE),
+        ("new_law+gate_bc0", "new rule + clone gate", GATE_BC0)]
+DELTAS = [("new_law - old_law", "new rule - old rule", NEW_LAW),
+          ("new_law+gate - new_law", "shipped gate - new rule", GATE),
+          ("new_law+gate_bc0 - new_law", "clone gate - new rule", GATE_BC0)]
 
 
 def rows(ax, items, labels):
@@ -25,7 +25,10 @@ def rows(ax, items, labels):
         value, (lo, hi), colour, text = item
         ax.plot([lo, hi], [y, y], color=colour, lw=1.6)
         ax.plot(value, y, "o", color=colour, ms=5)
-        ax.annotate(text, (hi, y), xytext=(5, 0), textcoords="offset points",
+        # a negative difference has its label left of the interval, clear of the zero line
+        left = value < 0
+        ax.annotate(text, (lo if left else hi, y), xytext=(-5 if left else 5, 0),
+                    textcoords="offset points", ha="right" if left else "left",
                     va="center", fontsize=8.5)
     ax.set_yticks(range(len(labels)), labels)
     ax.set_ylim(len(labels) - 0.5, -0.5)
@@ -49,7 +52,7 @@ def main():
              [label for _, label, _ in DELTAS])
         delta.axvline(0, color=GREY, lw=0.8, ls="--")
         delta.set_title(f"({'cd'[col]}) {game}: paired difference")
-        delta.set_xlim(-0.22, 0.38)
+        delta.set_xlim(-0.3, 0.38)
     fig.tight_layout(h_pad=1.2)
     style.save(fig, "readme_headline")
 
