@@ -1,6 +1,6 @@
 """Render one episode to an mp4 for eyeballing behaviour.
 
-    uv run pe-viz --controller bt --model models/pursuer.zip --out rollout.mp4
+    uv run pe-viz --controller bt_safe --model models/pursuer_dagger.zip --out rollout.mp4
     uv run pe-viz --game assault --controller scripted --out assault.mp4
 
 Pursuer-slot agents are red, evader-slot blue; a neutralised agent stops moving.
@@ -99,7 +99,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(description="Render a pursuit-evasion rollout to mp4")
     p.add_argument("--game", default="tag", choices=list(GAME_KEYS))
     p.add_argument("--controller", choices=["scripted", "rl", "bt", "bt_safe"], default="bt")
-    p.add_argument("--model", default="models/pursuer.zip")
+    p.add_argument("--model", default="models/pursuer_dagger.zip")
     p.add_argument("--out", default="rollout.mp4")
     p.add_argument("--seed", type=int, default=0)
     args = p.parse_args(argv)
