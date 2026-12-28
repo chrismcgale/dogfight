@@ -212,6 +212,11 @@ XML + a gate tree.
 
 ## Changelog / decisions (newest first)
 
+- **2026-12-27** **Link study with the present fallback rule.**
+  `scripts/link_study.py` (`--check`) writes `writeup/data/link_study.json`;
+  writeup §8.10. In `escort` the safety filter does not recover what latency
+  costs. The README gate figure uses `scripts/gate_shares.py`; run it again
+  after a change to the tag gate or policy.
 - **2026-12-27** **`pe-games` and `pe-eval` write the writeup only with
   `--update-writeup`.** CI runs all 14 parity checks and
   `scripts/reproduce.py --check` (exact headline win counts; after a change

@@ -1,71 +1,28 @@
 # When does the tree win, when does the policy win, and when does gating win?
 
-**TL;DR.** Across three games — symmetric `tag` and two air-defence problems
-(`assault`, `escort`) — a hand-written behaviour tree built on lead-intercept
-geometry + explicit target assignment is a **strong, cheap, legible baseline**,
-and whether gating a learned policy beats it depends entirely on whether you can
-name a regime the baseline does not serve.
+**Summary.** A hand-written behaviour tree on lead-intercept geometry is a strong baseline in all
+three games. What the present code shows:
 
-- **In `tag` the baseline wins** (~46% capture of random starts) and no learned
-  method here beats it; gating tracks and slightly trails it.
-- **In air defence the first gate looked like a big win** — `assault` 0.54 →
-  0.72 — **but most of that was a bug in the scripted law** (§7.2): it solved
-  for a point intercept when a kill needs only the capture sphere. Fixed, the
-  scripted law alone reaches 0.77 (`assault`) / 0.49 (`escort`), and a gate
-  that hands over on the law's *own* fallback flag adds a smaller, real
-  +0.03–0.075 on top (0.80 / 0.53; held-out: 0.845 / 0.62). Fixing the law's
-  own fallback later absorbed that too, and the defender gate now hands over
-  nothing (§7.4).
-- **The gate profile does not transfer, and the failure is expensive.** Porting
-  tag's "close quarters is messy, hand it to the policy" instinct to air defence
-  costs **42 points** (0.70 → 0.12) — worse than not gating at all. The boundary
-  that pays is not *"where is the world messy"* but *"where does the scripted law
-  stop being defined"* — read off the law itself, not approximated: gating on
-  a geometric proxy of that regime, over the fixed law, *loses* 13 points (§7.2).
-- **Run on the *attacker* side of the same game, the identical procedure says
-  "don't gate at all"** — every handoff loses breach rate (0.46 → 0.37), so both
-  RL branches were deleted from the shipped missile profile. Two opposite
-  verdicts from one method is the actual result: the defender's scripted law has
-  an undefined regime and the missile's guidance law does not (§7.1).
+- **`tag`:** the scripted law wins 0.46. The DAgger policy wins 0.20, the gate 0.19, and the gate
+  with the safety filter 0.42 (§6).
+- **`assault` and `escort`:** the defender gate gives nothing to a policy. The new fallback rule of
+  the law replaced what the gate added (§7.4).
+- **Link delay:** the win rate falls quickly with state latency. In `assault` the safety filter
+  recovers part of it, and in `escort` it does not (§8.10).
+- **The new rule in `assault`:** its gain is +0.040 with no delay, and **0.015 or less from 10 ms
+  of link delay**. In `escort` the gain stays, from +0.180 at 0 ms to +0.065 at 120 ms.
+- **Open:** a behaviour clone in the `escort` fallback regime still adds +0.185 (§7.4).
 
-The learned-side results are a compact tour of when each technique works:
+What was found and then retracted, in order:
 
-- **RL from scratch (self-play PPO) fails** (0%) — the capture reward is too
-  sparse for a random policy to bootstrap in the budget used.
-- **Behaviour cloning fails despite near-perfect supervised loss** (MSE 0.003,
-  yet ~0% capture) — the textbook covariate-shift failure: it drifts into states
-  the expert never showed it and blends between the two evaders instead of
-  committing.
-- **DAgger fixes exactly that** — relabelling the learner's *own* visited states
-  with the expert takes the same network from **0% → 20%** capture standalone,
-  and to **42%** — near the scripted 46% — once the gate and safety filter are
-  layered on. That is the headline: the *method*, not the budget, was
-  the problem.
-- **Gating only helps where the policy actually dominates.** In tag the gate
-  hands close-quarters/juking/contested ticks to the (now competent) DAgger
-  policy, but DAgger still isn't *better* than scripted at the precision endgame,
-  so the gate tracks — and slightly trails — pure scripted. Gating a
-  merely-competent policy into a strong baseline's home turf doesn't buy wins.
-  The defence games are the converse of this, and the reason it's a statement
-  about *regimes* rather than about gating.
-- **The safety filter is a surprise net-positive.** Enabling the runtime shield on
-  the gated controller more than **doubles** its win rate (0.19 → 0.42; 0.46
-  with the pre-review position-only fence, which let it overrun the keep-in box
-  by up to 0.77 m) by keeping the learned policy inside the geofence/speed
-  envelope instead of wandering to the walls — safety here *improves* task
-  performance rather than costing it. It is the largest single lever on the
-  learned side, which was not the expected result for a V&V layer.
-- **Through a realistic link, state latency decides everything** (§8). From
-  about 30 ms the defender gate changes no outcome, the shield turns from a
-  0.05 cost into the arm worth +0.11 to +0.21, and training the policy under
-  the link changes nothing. The recipe for hardware is the scripted law under
-  the shield; there is no defender gate to add (§7.4).
-  The earlier "gate survives a well-run Vicon volume (+0.16)" no longer holds.
-- **A physical invariant caught a bug that cross-runtime parity could not.** Both
-  runtimes agreed exactly on an action-clipping rule that let a diagonal command
-  buy 1.73× thrust; it inflated every learned result and was invisible to the
-  scripted baseline. Two implementations agreeing proves they agree, not that
-  either is right (§4.1).
+1. The first defender gate raised `assault` from 0.54 to 0.72. Most of that was a fault of the
+   scripted law, which solved for a point intercept (§7.2).
+2. A gate on the law's own fallback flag then added +0.03 to +0.075. A better fallback rule
+   replaced it, and the gate branch was removed (§7.4).
+3. The statement that the gate survives a well-run Vicon volume (+0.16) does not hold (§8.1).
+
+The attacker gate never paid (§7.1). A clipping fault inflated the first learned results, and the
+parity check could not see it (§4.1).
 
 ## 1. Setup
 
@@ -108,7 +65,7 @@ re-run exactly with `reset_with_starts`). 200 episodes per cell below.
 | `bc_finetuned` | 0.00 | 0.00 | — | 2.81 | 0/0 |
 | `dagger` | 0.20 | 1.06 | 154 | 0.74 | 0/0 |
 | `bt_gated` | 0.19 | 1.10 | 138 | 0.74 | 0/0 |
-| `bt_gated_safe` | 0.46 | 1.36 | 152 | 0.74 | 7005/4296 |
+| `bt_gated_safe` | 0.42 | 1.38 | 202 | 0.73 | 11970/4924 |
 
 **Terminal intercept (endgame starts)**
 
@@ -139,12 +96,9 @@ linkable.
 
 Two things fell out of it that the aggregates hid:
 
-- **`pe-explore --game assault --seed 3`** — the defender gate converts a breach
-  into a double capture while handing the policy just **3 of 62 agent-ticks**,
-  all in the terminal seconds. The gate's value is concentrated in a handful of
-  decisions rather than spread across the episode, which is what §7's
-  "structurally undefined regime" argument predicts and what a win-rate column
-  cannot show.
+- **`pe-explore --game assault --seed 3`**: with the first gate, the policy flew only 3 of 62
+  agent-ticks and turned a breach into a double capture. With the present code the gate gives the
+  policy 0 of 62, and the scripted law also wins this episode in 31 steps.
 - **`pe-explore --game tag --seed 13`** — an episode the safety filter *loses*
   (see §4), despite being strongly net-positive in aggregate.
 
@@ -164,8 +118,8 @@ so the explanation cannot drift from the tree that actually ran.
   the right tool.
 - **RL-from-scratch → nowhere (here).** With a capture-sparse reward and a modest
   self-play budget, PPO never sees enough reward to bootstrap and lands at 0%. Not
-  a bug — a sample-efficiency reality. (Note the *same* PPO machinery works once
-  warm-started, below, which rules out an implementation fault.)
+  a bug — a sample-efficiency reality. (The fine-tune from a
+  warm start, `bc_finetuned`, also scores 0%.)
 - **Behaviour cloning → deceptively broken.** `bc_distill` reaches MSE 0.003 —
   it has "learned" the expert in the supervised sense — but captures ~0% and
   stalls ~2 m out. Two compounding effects: (a) covariate shift (it visits states
@@ -186,13 +140,10 @@ so the explanation cannot drift from the tree that actually ran.
   raises that bar. §7 is what happens when you find such a slice; §7.1 is what
   happens when you go looking and it is not there.
 - **Safety filter → the biggest single lever on the learned side.**
-  `bt_gated_safe` scores **0.46** against `bt_gated`'s 0.19: it more than doubles
-  the gated controller and pulls level with the scripted baseline (0.455, and the
-  same 1.365 mean captures). The DAgger policy habitually drives toward the arena
-  walls; the shield fires constantly (7005 geofence + 4296 speed corrections over
-  200 episodes) and redirects it into productive space. A layer added for V&V
-  turns out to be the most effective *performance* component in the learned
-  stack — see §4.
+  `bt_gated_safe` scores **0.42** against `bt_gated`'s 0.19, below the scripted 0.46. The DAgger
+  policy drives toward the arena walls. The filter fires often (11970 geofence and 4924 speed
+  corrections over 200 episodes) and keeps the aircraft in the volume. The earlier position-only
+  fence scored 0.46, but let the pursuers leave the keep-in box (§4).
 
 ## 4. Safety / V&V
 
@@ -213,8 +164,8 @@ clips a learned policy's out-of-distribution excursions, without touching the
 reward.
 
 Two caveats keep this honest. The shield's contribution is **game-specific**: in
-air defence it does little (`assault` 0.80 → 0.81) and in `escort` it now
-costs 0.06 (0.53 → 0.47, unpaired — the fence change itself measured neutral
+air defence it does less (`assault` 0.78 → 0.83) and in `escort` it
+costs 0.04 (0.63 → 0.59, unpaired — the fence change itself measured neutral
 there, so the speed cap is the suspect), because the defender gate's scripted
 branch rarely goes near the geofence in the first place. And it is not uniformly positive even in
 tag — `pe-explore --game tag --seed 13` records an episode where the gated
@@ -372,22 +323,25 @@ Two things flip at once, and both matter:
 
 | controller | defended | breach rate | attackers down | burned out | closest approach (m) | geo/spd viol |
 |---|---|---|---|---|---|---|
-| `scripted` | 0.77 | 0.23 | 1.72 | 0.01 | 11.28 | 0/0 |
+| `scripted` | 0.78 | 0.22 | 1.73 | 0.01 | 11.37 | 0/0 |
 | `assault_dagger` | 0.04 | 0.96 | 0.26 | 0.01 | 2.44 | 0/0 |
-| `bt_gated` | 0.80 | 0.20 | 1.74 | 0.00 | 11.53 | 0/0 |
-| `bt_gated_safe` | 0.81 | 0.18 | 1.74 | 0.00 | 11.50 | 8/546 |
+| `bt_gated` | 0.78 | 0.22 | 1.73 | 0.01 | 11.37 | 0/0 |
+| `bt_gated_safe` | 0.83 | 0.17 | 1.77 | 0.00 | 11.65 | 5/550 |
 
 
 **escort** — escorts (pursuer slot) vs attackers; win = raid stopped
 
 | controller | defended | breach rate | attackers down | burned out | closest approach (m) | geo/spd viol |
 |---|---|---|---|---|---|---|
-| `scripted` | 0.49 | 0.51 | 1.24 | 0.00 | 3.85 | 0/0 |
+| `scripted` | 0.63 | 0.37 | 1.44 | 0.00 | 5.06 | 0/0 |
 | `escort_dagger` | 0.25 | 0.75 | 0.70 | 0.00 | 2.26 | 0/0 |
-| `bt_gated` | 0.53 | 0.47 | 1.31 | 0.00 | 4.20 | 0/0 |
-| `bt_gated_safe` | 0.47 | 0.54 | 1.26 | 0.00 | 3.38 | 555/345 |
+| `bt_gated` | 0.63 | 0.37 | 1.44 | 0.00 | 5.06 | 0/0 |
+| `bt_gated_safe` | 0.59 | 0.41 | 1.38 | 0.00 | 4.59 | 150/655 |
 
 ## 7. The air-defence gate is a *different* tree — and that is the result
+
+*§7 to §7.3 are the history of the defender gate. Each number belongs to the law and the gate of
+that stage. The present defender gate gives nothing to a policy (§7.4).*
 
 The tag gate says: *close quarters is messy, hand it to the policy.* Porting that
 instinct to air defence and measuring it is the most useful thing in this repo,
@@ -693,6 +647,9 @@ so the invariant is enforced, but by the *model*, not by the shield. On a real
 vehicle that distinction matters: a shield you cannot actuate is not a shield.
 
 ## 8. Robustness to the link
+
+*§8.1 to §8.9 were measured with the old fallback rule. §8.10 repeats the latency and preset
+measurements of the two defence games with the present rule.*
 
 Every number above was measured through a perfect link: controllers saw exact
 state and their commands acted at once. This section re-measures the shipped
@@ -1005,6 +962,34 @@ would be the next test; neither is in reach of a fine-tune.
   faster control loop and a short capture-to-command chain are worth more
   than any controller change measured here.
 
+### 8.10 Latency and presets with the present rule
+
+`scripts/link_study.py` runs the old rule, the new rule and the new rule with the safety filter.
+n = 200 per cell, seeds 30000 to 30199, paired, attackers on a perfect link. The data file is
+[`data/link_study.json`](data/link_study.json).
+
+![latency study](figures/readme_latency.svg)
+
+| link | `assault` old / new / new + filter | `escort` old / new / new + filter |
+|---|---|---|
+| 0 ms | 0.750 / 0.790 / 0.780 | 0.420 / 0.600 / 0.560 |
+| 20 ms | 0.680 / 0.690 / 0.720 | 0.415 / 0.535 / 0.515 |
+| 40 ms | 0.525 / 0.525 / 0.575 | 0.355 / 0.485 / 0.470 |
+| 60 ms | 0.280 / 0.285 / 0.480 | 0.280 / 0.365 / 0.350 |
+| 80 ms | 0.115 / 0.115 / 0.350 | 0.215 / 0.285 / 0.300 |
+| 120 ms | 0.050 / 0.050 / 0.215 | 0.140 / 0.205 / 0.180 |
+| `vicon_lab` | 0.685 / 0.705 / 0.740 | 0.390 / 0.555 / 0.515 |
+| `vicon_busy` | 0.520 / 0.535 / 0.550 | 0.325 / 0.435 / 0.390 |
+| `field_degraded` | 0.145 / 0.140 / 0.140 | 0.110 / 0.185 / 0.175 |
+
+- At a perfect link these values equal those of §7.4.
+- **`assault`:** the gain of the new rule is +0.040 at 0 ms, and 0.015 or less from 10 ms of link
+  delay. The filter adds +0.195 [+0.140, +0.255] at 60 ms and +0.235 [+0.175, +0.295] at 80 ms.
+- **`escort`:** the new rule stays ahead at each latency, from +0.180 at 0 ms to +0.065 at 120 ms.
+  The filter adds nothing that the interval can separate from zero, at any latency.
+- This corrects §8.3 and §8.9 for `escort`: there the filter does not recover what latency costs.
+  In `assault` their conclusion on the filter holds. The clean-link cost is now -0.010.
+
 ## 9. Limitations & next
 
 - **Beating the baseline in tag.** The best learned configuration (DAgger + gate
@@ -1029,7 +1014,7 @@ would be the next test; neither is in reach of a fine-tune.
 - **No error bars in the headline tables, and a known selection bias.** The
   tables in §3-§6 are point estimates (§7.2, §7.3 and §8 carry intervals).
   The ±1σ band at 150–200 episodes is a few points, so differences of that size
-  (e.g. `assault` 0.80 vs 0.81 shielded) are not findings; only the large gaps
+  (for example `assault` 0.78 vs 0.83 shielded) are not findings; only the large gaps
   are. Worse, checkpoints are chosen best-of-N on a small battery, which is
   biased high: the tag DAgger refit scored 0.30 on its 40-episode selection
   battery and 0.20 on a held-out 200. Selection and reporting batteries are
