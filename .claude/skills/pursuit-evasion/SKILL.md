@@ -31,7 +31,9 @@ uv run python -m pursuit_evasion.train.dagger --game assault --iterations 9 --ou
 uv run python scripts/analysis/gate_vs_policy.py --game assault \
     --lineage models/sphere_law/assault_dagger_lineage.json --episodes 200 --out results/gvp.json
 uv run python -m pursuit_evasion.train.export_onnx models/assault_dagger.zip models/assault_dagger.onnx
-uv run pe-games --games tag assault escort --episodes 200   # cross-game tournament, autofills the writeup
+uv run pe-games --games tag assault escort --episodes 200   # cross-game tournament -> results/
+#   --update-writeup also replaces the tables in the writeup (pe-eval has the same flag)
+uv run python scripts/reproduce.py --check                   # headline numbers, ~1 min
 uv run pe-viz --game escort --controller bt --out escort.mp4
 uv run python -m pursuit_evasion.env.dump_arenas --check    # cpp/assets/*.xml are GENERATED
 ```
@@ -84,7 +86,7 @@ ninja -C build
 Cross-runtime validation — the CLAUDE.md invariant. Run after touching dynamics,
 observations, scripted controllers, gate predicates or the safety filter:
 ```bash
-# 1. exact same-start lines, per game x stack (CI runs all six; all exact)
+# 1. exact same-start lines, per game x stack (CI runs these through ci_parity.sh)
 uv run pe-parity --game assault --controller bt_safe > /tmp/py.txt        # repo root
 (cd cpp && ./build/pe_run --parity --game assault --controller bt_safe) > /tmp/cpp.txt
 uv run python scripts/check_parity.py /tmp/py.txt /tmp/cpp.txt
@@ -92,7 +94,7 @@ uv run python scripts/check_parity.py /tmp/py.txt /tmp/cpp.txt
 # 1b. the same under a degraded link (Python writes the corruption tape)
 uv run pe-parity --game tag --controller bt_safe --link vicon_lab --tape /tmp/tape.txt
 (cd cpp && ./build/pe_run --parity --game tag --controller bt_safe --link vicon_lab --link-tape /tmp/tape.txt)
-bash scripts/ci_parity.sh        # every check CI should run, in one go
+bash scripts/ci_parity.sh        # all 14 checks that CI runs
 
 # 2. aggregate parity per game — catches gate / ONNX / shield drift
 uv run python -m pursuit_evasion.eval.dump_starts                 # writes s_<game>.txt
@@ -210,6 +212,16 @@ XML + a gate tree.
 
 ## Changelog / decisions (newest first)
 
+- **2026-12-27** **Link study with the present fallback rule.**
+  `scripts/link_study.py` (`--check`) writes `writeup/data/link_study.json`;
+  writeup §8.10. In `escort` the safety filter does not recover what latency
+  costs. The README gate figure uses `scripts/gate_shares.py`; run it again
+  after a change to the tag gate or policy.
+- **2026-12-27** **`pe-games` and `pe-eval` write the writeup only with
+  `--update-writeup`.** CI runs all 14 parity checks and
+  `scripts/reproduce.py --check` (exact headline win counts; after a change
+  that moves them on purpose, run it with `--write-expected`).
+
 - **2026-11-03** **CI red was the C++ compiler fusing multiply-adds.** The
   GitHub runner image moved to GCC 15.2, which targets FMA by default. A
   per-tick dump on a throwaway branch found the first difference at tick 11
@@ -217,7 +229,7 @@ XML + a gate tree.
   policy output identical. `-ffp-contract=off` in `cpp/CMakeLists.txt` makes
   all six parity combinations exact on CI again.
 
-- **2026-11-03** **Defender gate hands over nothing (Chris's call).** After the
+- **2026-11-03** **Defender gate hands over nothing (the owner's call).** After the
   adaptive fallback, no defender policy beat the law on a fresh block and the
   shipped escort gate lost 0.105, so `scripted_fallback` now routes to
   scripted in `_defender_predicates` and `trees/gate_defenders.xml`, like the
@@ -263,7 +275,7 @@ XML + a gate tree.
   interface (desired acceleration direction); the command-to-FC-setpoint
   mapping inside it is what becomes the CRSF encoder on hardware. Migration in
   ten steps, each adding a parity line before the next; the free-joint state
-  layout change is isolated in its own step. Open for Chris: model A/B,
+  layout change is isolated in its own step. Open for the owner: model A/B,
   first- vs second-order attitude, airframe numbers, room/capture/speed, and
   whether the defence games go to whoop scale.
 
@@ -277,7 +289,7 @@ XML + a gate tree.
   +0.25 on both blocks. Scripted fills of the fallback regime show where the
   gain comes from: pure pursuit matches every assault policy (+0.06), a gate
   point on the convoy's predicted position gives escort +0.08-0.10. Writeup
-  §7.3. Shipping is Chris's call (REVIEW #19).
+  §7.3. Shipping is the owner's call (REVIEW #19).
 
 - **2026-11-03** **The link layer runs in C++ too (REVIEW #11, #14).**
   `pe/link.hpp` mirrors `env/link.py`; its random draws come from a tape that
@@ -294,7 +306,7 @@ XML + a gate tree.
   pursuers overlapped in 50% of episodes and separation *raises* their capture
   +0.08 [+0.03, +0.13]; no cell loses significantly; defenders almost never
   meet. Recommended as default with the next headline re-run (REVIEW #12).
-  Separation from opponents conflicts with capture and is Chris's call; the
+  Separation from opponents conflicts with capture and is the owner's call; the
   options and stopping-distance numbers are in REVIEW #12.
 
 - **2026-11-03** **Parity is CPU-dependent through OpenBLAS; pinned.** On an
@@ -343,13 +355,11 @@ XML + a gate tree.
   fixed an `aggregate()` crash on defence-game wins with no capture step
   (timeout/spent wins, `eval/scenarios.py`, pinned in `test_robustness`); CI
   added (`.github/workflows/ci.yml` + `scripts/check_parity.py`) and, after
-  Chris's go, repo `chrismcgale/pursuit-evasion` created (private then;
+  the owner's go, repo `chrismcgale/pursuit-evasion` created (private then;
   public, MIT, since 2026-11) — **CI green
   on the first real run** (needed `libzmq3-dev` for BT.CPP's Groot2
   publisher; ORT 1.29.0 release tarball + `-DORT_INCLUDE/-DORT_LIB` works;
-  parity holds on GCC 13/foreign hardware). Local `origin` is SSH via
-  YubiKey; headless pushes:
-  `git -c credential.helper='!gh auth git-credential' push https://...`.
+  parity holds on GCC 13/foreign hardware).
 
 - **2026-09-06** **Sim-to-real link layer + robustness sweep landed; two
   headline reversals.** `env/link.py` (Vicon/ELRS/whoop failure modes as a

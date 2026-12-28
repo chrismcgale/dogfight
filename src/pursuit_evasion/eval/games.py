@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 from stable_baselines3 import PPO
@@ -34,6 +35,8 @@ from ..safety import ShieldedController
 from ..scripted import default_controllers
 from ..scripted.base import RLController
 from .scenarios import run_batch
+
+WRITEUP = Path("writeup/when-each-wins.md")  # relative to the repo root
 
 
 def _load(path: Path):
@@ -97,24 +100,30 @@ def _md_table(section: dict, game) -> str:
     return title + "\n\n" + "\n".join(rows) + "\n"
 
 
+def _tables(results: dict) -> str:
+    return "\n".join(_md_table(sec, make_game(key)) + "\n"
+                     for key, sec in results.items())
+
+
 def write_writeup_tables(results: dict, writeup: Path):
     """Replace the GAMES:AUTOFILL marker in the writeup with generated tables."""
     if not writeup.exists():
         return
-    block = "\n".join(_md_table(sec, make_game(key)) + "\n"
-                      for key, sec in results.items())
+    block = _tables(results)
     text = writeup.read_text()
     marker = "<!-- GAMES:AUTOFILL -->"
     if marker not in text:
         return
     head = text[:text.index(marker)] + marker + "\n\n"
     rest = text[text.index(marker) + len(marker):]
-    idx = rest.find("\n## ")
+    heading = re.search(r"\n##+ ", rest)  # a subsection also ends the block
+    idx = heading.start() if heading else -1
     tail = rest[idx + 1:] if idx != -1 else ""
     writeup.write_text(head + block + tail)
 
 
-def run_games(models: Path, game_keys, episodes: int, seed0: int, out: Path):
+def run_games(models: Path, game_keys, episodes: int, seed0: int, out: Path,
+              update_writeup: bool = False):
     results = {}
     for key in game_keys:
         game = make_game(key)
@@ -144,9 +153,12 @@ def run_games(models: Path, game_keys, episodes: int, seed0: int, out: Path):
     merged.update(results)
     merged = {k: merged[k] for k in GAME_KEYS if k in merged}   # stable game order
     prev.write_text(json.dumps(merged, indent=2))
-    write_writeup_tables(merged, Path("writeup/when-each-wins.md"))
-    print(f"\n[games] wrote {out}/games.json and refreshed writeup tables "
-          f"({', '.join(results)} rerun; {len(merged)} games in the doc)")
+    (out / "games_tables.md").write_text(_tables(merged))
+    print(f"\n[games] wrote {out}/games.json and {out}/games_tables.md "
+          f"({', '.join(results)} run now; {len(merged)} games in the file)")
+    if update_writeup:
+        write_writeup_tables(merged, WRITEUP)
+        print(f"[games] updated the tables in {WRITEUP}")
     return results
 
 
@@ -157,8 +169,11 @@ def main(argv=None):
     p.add_argument("--episodes", type=int, default=200)
     p.add_argument("--seed", type=int, default=10_000)
     p.add_argument("--out", default="results")
+    p.add_argument("--update-writeup", action="store_true",
+                   help=f"also replace the generated tables in {WRITEUP}")
     args = p.parse_args(argv)
-    run_games(Path(args.models), args.games, args.episodes, args.seed, Path(args.out))
+    run_games(Path(args.models), args.games, args.episodes, args.seed, Path(args.out),
+              args.update_writeup)
     return 0
 
 

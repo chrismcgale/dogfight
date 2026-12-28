@@ -1,7 +1,7 @@
 # ROADMAP — toward 2-4 real tinywhoops
 
-*Vision (Chris, 2026-09-06): a real-world sim with 2-4 tinywhoops, flown off a
-motion-capture volume (U of T Vicon access to be confirmed). Strategy chosen:
+*Vision (owner, 2026-09-06): a real-world sim with 2-4 tinywhoops, flown off a
+motion-capture volume (university Vicon access to be confirmed). Strategy chosen:
 **staged** — robustness layer on the point-mass model first (done), then 6-DOF
 underactuated dynamics, then hardware. Read `REVIEW.md` first for what exists
 and what is broken.*
@@ -33,7 +33,7 @@ and what is broken.*
    `adaptive` fallback, scripted +0.04 / +0.18 on a fresh block; afterwards
    no defender gate adds anything except escort's BC iteration 0 (+0.185),
    and the shipped escort gate loses 0.105. **Defender gate RL branch
-   removed (Chris, 2026-11-03).** Next: what the escort BC policy does in the
+   removed (owner, 2026-11-03).** Next: what the escort BC policy does in the
    fallback regime that the law still does not.
 5. ~~Assault `control_rate` axis~~ **Done 2026-09-06** (REVIEW #5): gate edge
    holds at every period; dt=20 ms saturates every arm to 1.00 — **a
@@ -71,7 +71,7 @@ and what is broken.*
 choice (free joint with kinematic attitude, recommended), command-to-FC
 mapping, whoop preset, what each change invalidates, and a 10-step migration
 order that keeps parity checkable. The parameters and the response model are
-Chris's decisions (STAGE2 §6).*
+The owner's decisions (STAGE2 §6).*
 
 12. Replace slide joints with free joint + thrust-along-body-z + Betaflight-
     style rate/angle response model (attitude loop as first-order lag on tilt,
@@ -86,9 +86,9 @@ Chris's decisions (STAGE2 §6).*
 15. Both runtimes + parity throughout, per CLAUDE.md. Budget: this invalidates
     all trained policies, both gate calibrations, and the arena XMLs at once.
 
-## Stage 3 — hardware track (plan/analyse here; Chris executes physical steps)
+## Stage 3 — hardware track (plan/analyse here; the owner executes physical steps)
 
-16. **Confirm Vicon access** (U of T — Chris). Fallbacks: OptiTrack Duo/Trio,
+16. **Confirm Vicon access** (owner). Fallbacks: OptiTrack Duo/Trio,
     UWB (already modelled as `field_degraded`; results say don't bother for
     this task), lighthouse-style tracking.
 17. **Platform decision** (flagged, not final): Betaflight whoop + ELRS means
@@ -107,11 +107,11 @@ Chris's decisions (STAGE2 §6).*
     geofence~~ (done 2026-09-30; re-derive `brake_horizon_s` = control period
     + v/2a for the whoop airframe), ~~own-team separation in the shield~~
     (built 2026-11-03, default off, recommended on; REVIEW #12), separation
-    from *opponents* (open, Chris's decision: options in REVIEW #12),
+    from *opponents* (open, the owner's decision: options in REVIEW #12),
     hardware kill switch,
     geofence enforced below the ground station (FC-level), foam-walled volume,
     battery-sag cutoff. House rule applies: nothing physical happens without
-    Chris's explicit go.
+    the owner's explicit go.
 20. Sim-to-real checkpoints: fly ONE whoop under ground-station control
     replaying sim trajectories; compare tracked-vs-sim state error to the
     `vicon_lab` profile; only then 2v2.
