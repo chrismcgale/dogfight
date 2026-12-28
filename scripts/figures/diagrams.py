@@ -1,8 +1,9 @@
-"""Two diagrams: the gate trees (read from the XML that the C++ runtime loads) and
+"""Two diagrams: the tag gate tree (read from the XML that the C++ runtime loads) and
 the two runtimes with the points where the parity check compares them.
 
     uv run python scripts/figures/diagrams.py
 """
+import json
 import re
 import xml.etree.ElementTree as ET
 
@@ -42,27 +43,31 @@ def read_tree(path):
 
 
 def gate_trees():
-    trees = [("(a) tag, pursuers", "gate_pursuers.xml"),
-             ("(b) assault and escort, defenders", "gate_defenders.xml")]
-    fig, axes = plt.subplots(1, 2, figsize=(style.WIDTH, 3.5))
-    for ax, (label, name) in zip(axes, trees, strict=True):
-        branches, default = read_tree(style.ROOT / "cpp" / "trees" / name)
-        rows = [(words(c), m) for c, m in branches] + [("default", default)]
-        ax.set_xlim(0, 10)
-        ax.set_ylim(-len(rows) - 0.2, 1.1)
-        ax.axis("off")
-        ax.set_title(label)
-        box(ax, 3.6, 0.5, 6.6, 0.75, "selector: first branch that holds")
-        ax.plot([0.5, 0.5], [0.12, -len(rows) + 0.5], color="black", lw=0.8)
-        for k, (condition, mode) in enumerate(rows):
-            y = -k - 0.5
-            arrow(ax, (0.5, y), (1.1, y))
-            box(ax, 3.9, y, 5.6, 0.7, condition)
-            arrow(ax, (6.7, y), (7.3, y))
-            box(ax, 8.6, y, 2.6, 0.7, "policy" if mode == "rl" else "scripted",
-                fill=LIGHT if mode == "rl" else "white")
-    fig.tight_layout()
-    style.save(fig, "readme_gate_trees")
+    """The tag pursuer tree from its XML, with the measured share of each branch.
+
+    The two defence trees give every branch to the scripted law, so they are not drawn.
+    """
+    branches, default = read_tree(style.ROOT / "cpp" / "trees" / "gate_pursuers.xml")
+    shares = json.loads((style.ROOT / "writeup" / "data" / "gate_shares.json").read_text())
+    names = [re.sub(r"(?<=[a-z])(?=[A-Z])", "_", c).lower() for c, _ in branches] + ["default"]
+    rows = [(words(c), m) for c, m in branches] + [("default", default)]
+    fig, ax = plt.subplots(figsize=(style.WIDTH, 3.1))
+    ax.set_xlim(0, 12)
+    ax.set_ylim(-len(rows) - 0.1, 1.1)
+    ax.axis("off")
+    box(ax, 2.6, 0.55, 4.6, 0.75, "selector: first branch that holds", size=10)
+    ax.text(10.9, 0.55, "share of agent-steps", ha="center", va="center", fontsize=10)
+    ax.plot([0.5, 0.5], [0.17, -len(rows) + 0.5], color="black", lw=0.8)
+    for k, ((condition, mode), name) in enumerate(zip(rows, names, strict=True)):
+        y = -k - 0.5
+        arrow(ax, (0.5, y), (1.1, y))
+        box(ax, 3.3, y, 4.4, 0.7, condition, size=10)
+        arrow(ax, (5.5, y), (6.6, y))
+        box(ax, 7.9, y, 2.6, 0.7, "policy" if mode == "rl" else "scripted law",
+            fill=LIGHT if mode == "rl" else "white", size=10)
+        share = shares["branches"].get(name, 0) / shares["agent_steps"]
+        ax.text(10.9, y, f"{share:.0%}", ha="center", va="center", fontsize=10)
+    style.save(fig, "readme_gate_tag")
 
 
 def runtimes():

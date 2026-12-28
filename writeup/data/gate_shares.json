@@ -1,0 +1,13 @@
+{
+ "seed0": 10000,
+ "episodes": 200,
+ "wins": 38,
+ "agent_steps": 172456,
+ "branches": {
+  "contested": 10546,
+  "clean_intercept": 17113,
+  "target_juking": 29617,
+  "close_quarters": 105379,
+  "default": 9801
+ }
+}
