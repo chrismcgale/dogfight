@@ -228,16 +228,6 @@ uv run python -m pursuit_evasion.train.imitation --expert bt \
     --model runs/selfplay/pursuer.zip --finetune-steps 60000 --out runs/selfplay
 ```
 
-## Contributions
-
-[check: the owner must confirm this section. It comes from the git history only.]
-
-The history before this set of changes has 59 commits, 9 of them merge commits. Of the other 50,
-Claude (Anthropic's AI coding assistant) is the author of 26. It is a co-author of 17 of the 24
-commits that the repository owner authored. Thus Claude is named on 43 of the 50.
-
-The history does not show who chose the question, the games or the methods, or who wrote which line.
-
 ## Documents
 
 - [`writeup/when-each-wins.md`](writeup/when-each-wins.md): the full study and its history.
