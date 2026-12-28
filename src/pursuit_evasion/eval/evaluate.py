@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 from stable_baselines3 import PPO
@@ -64,8 +65,9 @@ def write_writeup_tables(results: dict, writeup: Path):
     if marker in text:
         head = text[:text.index(marker)] + marker + "\n\n"
         rest = text[text.index(marker) + len(marker):]
-        # replace everything up to the next section heading (idempotent re-runs)
-        idx = rest.find("\n## ")
+        # replace everything up to the next heading (idempotent re-runs)
+        heading = re.search(r"\n##+ ", rest)  # a subsection also ends the block
+        idx = heading.start() if heading else -1
         tail = rest[idx + 1:] if idx != -1 else ""
         writeup.write_text(head + block + "\n" + tail)
 

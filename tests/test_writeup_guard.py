@@ -9,11 +9,15 @@ WRITEUP_TEXT = """# Writeup
 
 old results table
 
+### Kept subsection
+
 ## Next section
 
 <!-- GAMES:AUTOFILL -->
 
 old games table
+
+### Kept games note
 
 ## Last section
 """
@@ -38,4 +42,6 @@ def test_writeup_changes_only_with_the_flag(tmp_path, monkeypatch, module, extra
     module.main([*argv, "--update-writeup"])
     assert writeup.read_text() != WRITEUP_TEXT
     assert "`scripted`" in writeup.read_text()
-    assert "## Last section" in writeup.read_text()
+    for heading in ("### Kept subsection", "## Next section", "## Last section"):
+        assert heading in writeup.read_text()
+    assert "### Kept games note" in writeup.read_text()
