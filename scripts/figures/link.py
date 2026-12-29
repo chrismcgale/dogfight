@@ -1,5 +1,8 @@
 """Both fallback rules against state latency, with and without the safety filter.
 
+A line is the mean over all seed blocks, and its band goes from the smallest to
+the largest block.
+
 Source: writeup/data/link_study.json (scripts/link_study.py).
 
     uv run python scripts/figures/link.py
@@ -30,8 +33,8 @@ def main():
                 cells = [e[key][name] for e in levels]
                 ax.plot(LATENCY_MS, [c[value] for c in cells], color=colour, ls=ls,
                         marker="o", ms=3, label=label)
-                ax.fill_between(LATENCY_MS, [c["ci95"][0] for c in cells],
-                                [c["ci95"][1] for c in cells], color=colour, alpha=0.12, lw=0)
+                ax.fill_between(LATENCY_MS, [c["min"] for c in cells],
+                                [c["max"] for c in cells], color=colour, alpha=0.15, lw=0)
         axes[0, col].set_title(f"({'ab'[col]}) {game}: defender win rate")
         axes[0, col].set_ylim(0, 1)
         axes[1, col].set_title(f"({'cd'[col]}) {game}: paired difference")

@@ -1,4 +1,4 @@
-# pursuit-evasion
+# dogfight
 
 **When is a hand-written behaviour tree sufficient, and when does a learned policy add something?**
 This project tests that question in a 2v2 game in 3D with point-mass agents (MuJoCo). It has a
@@ -11,9 +11,10 @@ attackers, seed 30000, one third speed. No learned policy. Seed rule: the first 
 the defenders win with both attackers stopped. It is an example, not a result.*
 
 **Short answer for these games:** a policy behind a gate helped while the scripted law had a fault.
-After two repairs of the law, the shipped defender gate added nothing measurable in one game and
-lost in the other. The repair of the fallback rule helps `escort` with and without link delay. In
-`assault` its gain is 0.040 with no delay, and **0.015 or less from 10 ms of link delay**.
+After two repairs of the law, the shipped defender gate adds nothing in `assault`, and it loses in `escort`.
+The repair of the fallback rule helps `escort` (+0.100) more than `assault` (+0.036). With link delay, the
+gain in `assault` is about 0.02 at 20 ms and 0.01 or less from 40 ms. These are means over 8 blocks of seeds,
+and single blocks differ widely.
 
 ## The games
 
@@ -40,35 +41,38 @@ defender must fly to a crossing point. A defender stops a missile when it comes 
 
 ### The fallback rule against the gate
 
+Each value is the mean of 8 blocks of 200 episodes, with the smallest and the largest block in brackets.
+
 | defender stack | `assault` | `escort` |
 |---|---|---|
-| old fallback rule | 0.750 | 0.420 |
-| new fallback rule | 0.790 | 0.600 |
-| new rule + shipped policy in the fallback regime | 0.775 | 0.495 |
-| new rule + behaviour clone in the fallback regime | not run | 0.785 |
+| old fallback rule | 0.765 [0.695, 0.830] | 0.491 [0.420, 0.545] |
+| new fallback rule | 0.801 [0.750, 0.850] | 0.591 [0.545, 0.630] |
+| new rule + shipped policy in the fallback regime | 0.800 [0.760, 0.860] | 0.532 [0.475, 0.580] |
+| new rule + behaviour clone in the fallback regime | not run | 0.781 [0.730, 0.820] |
 
-| paired difference [95% interval] | `assault` | `escort` |
+| paired difference, mean [blocks] | `assault` | `escort` |
 |---|---|---|
-| new rule - old rule | +0.040 [+0.015, +0.070] | +0.180 [+0.115, +0.245] |
-| shipped policy gate - new rule | -0.015 [-0.040, +0.005] | -0.105 [-0.175, -0.035] |
-| behaviour clone gate - new rule | not run | +0.185 [+0.115, +0.260] |
+| new rule - old rule | +0.036 [+0.010, +0.070] | +0.100 [+0.040, +0.180] |
+| shipped policy gate - new rule | -0.001 [-0.025, +0.020] | -0.058 [-0.105, 0.000] |
+| behaviour clone gate - new rule | not run | +0.190 [+0.150, +0.255] |
 
-Conditions: n = 200 episodes per cell, seeds 30000 to 30199, the same starts for each row, scripted
-attackers, no link delay or noise. The intervals are paired bootstrap intervals, without a
-correction for multiple comparisons.
+Conditions: 1600 episodes for each cell, in the blocks that start at the seeds 10000, 110000 and 30000 to
+80000 in steps of 10000. Each row has the same starts, with scripted attackers and no link delay or noise. An
+exact interval of at least 95% for each mean difference is in
+[`scripts/reproduce_expected.json`](scripts/reproduce_expected.json). There is no correction for multiple
+comparisons. The first two blocks also selected the new rule and the policies.
 
 <img src="writeup/figures/readme_headline.svg" width="720" alt="Win rates with 95% intervals and paired differences for assault and escort.">
 
-*(a, b) Win rates with 95% Wilson intervals. (c, d) Paired differences. The dashed line is no
-difference.*
+*(a, b) Win rates. (c, d) Paired differences. A large dot is the mean, and each small dot is one block of 200
+episodes. The dashed line is no difference.*
 
-- **The gate with the shipped policy adds nothing measurable over the new rule.** In `assault` the
-  interval includes no difference. In `escort` the gate is worse. The shipped defender trees thus
-  give no regime to a policy.
-- **One exception.** A behaviour clone of the scripted law (DAgger iteration 0, `escort`) adds
-  +0.185 over the new rule. It was found after the fact among the training iterations, and this seed
-  block did not take part in that choice. The repo does not ship it, and no scripted rule here
-  explains it.
+- **The gate with the shipped policy adds nothing over the new rule.** In `assault` the mean difference is
+  -0.001. In `escort` the gate is worse, by 0.058 in the mean and by nothing in two of the 8 blocks. The
+  shipped defender trees thus give no regime to a policy.
+- **One exception.** A behaviour clone of the scripted law (DAgger iteration 0, `escort`) adds +0.190 over
+  the new rule, and at least +0.150 in each block. It was found after the fact among the training
+  iterations. The repo does not ship it, and no scripted rule here explains it.
 - The scope is these two games, these policies, this scripted opponent and a perfect link.
 
 <img src="writeup/figures/readme_rules.svg" width="720" alt="Top view of one state in each game, with the aim point of the old rule and of the new rule.">
@@ -84,7 +88,7 @@ that the new rule wins and the old rule loses. One episode is an example, not ev
 
 <img src="writeup/figures/readme_paths.svg" width="720" alt="Paths for four escort seeds with the old rule in the top row and the new rule in the bottom row.">
 
-*`escort` paths, top view, altitude not shown. Columns (a) to (c): the first three seeds that only
+*`escort` paths from the block that starts at seed 30000, top view, altitude not shown. Columns (a) to (c): the first three seeds that only
 the new rule wins. Column (d): the first seed that only the old rule wins. Circles and squares are
 starts. A diamond is the last position of the convoy.*
 
@@ -107,19 +111,22 @@ this table is in [`writeup/data/games.json`](writeup/data/games.json).
 
 <img src="writeup/figures/readme_latency.svg" width="720" alt="Defender win rate and paired differences against state latency from 0 to 120 ms, for assault and escort.">
 
-*Simulation. The defenders see a delayed state, and the attackers do not. n = 200 per point, seeds
-30000 to 30199, the same starts and link noise for each arm. Bands are 95% intervals: Wilson for the
-rates, paired bootstrap for the differences.*
+*Simulation. The defenders see a delayed state, and the attackers do not. Each point is the mean of the same
+8 blocks of 200 episodes, with the same starts and link noise for each arm. A band goes from the smallest to
+the largest block.*
 
-- State latency costs both games much of the win rate. In `assault` the new rule wins 0.790 at 0 ms
-  and 0.285 at 60 ms.
-- **In `assault`, the gain of the new rule is 0.015 or less from 10 ms of link delay.** It is +0.040
-  at 0 ms. In `escort` the gain stays positive at each latency, from +0.180 to +0.065.
-- **The safety filter helps only in `assault`:** +0.195 [+0.140, +0.255] at 60 ms. In `escort` no
-  interval of its effect shows a gain.
+- State latency costs both games much of the win rate. In `assault` the new rule wins 0.801 at 0 ms and 0.271
+  at 60 ms.
+- **In `assault`, link delay removes the gain of the new rule:** +0.036 at 0 ms, +0.034 at 10 ms, +0.024 at
+  20 ms and 0.011 or less from 30 ms. In `escort` the mean gain falls from +0.100 at 0 ms to +0.036 at
+  120 ms. At 40 and 60 ms, one block or more shows no gain.
+- **The safety filter helps only in `assault`:** +0.183 (blocks +0.160 to +0.220) at 60 ms. In `escort` it
+  loses without delay, -0.049 (blocks -0.085 to -0.030), and no latency shows a clear gain.
 
 The data is in [`writeup/data/link_study.json`](writeup/data/link_study.json). The same file has four
-presets of a whole radio and camera chain ([writeup](writeup/when-each-wins.md), section 8.10).
+presets of a whole radio and camera chain ([writeup](writeup/when-each-wins.md), section 8.10). The uplink
+delay of each preset (6 or 20 ms) has no effect: the model applies it in whole control periods, so it rounds
+to zero.
 
 ## The gate
 
@@ -181,6 +188,9 @@ cmake -S cpp -B cpp/build -G Ninja -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
 - The agents are point masses with drag. There is no attitude loop, and nothing has flown.
 - The opponent is scripted, with one attack doctrine. No result is from co-training.
 - The tables above use a perfect link. The link study is a model of a link, not a measurement of one.
+- `assault` and `escort` have a control period of 60 ms (a time step of 20 ms, repeated three times). `tag`
+  has 100 ms. A state latency shorter than the period is a linear interpolation between two states. A faster
+  control loop, for example 100 Hz, can give a different curve.
 - The table of all games has no intervals.
 - Sections 7 to 8.9 of the writeup are history. Their numbers come from earlier laws and gates.
 
@@ -193,7 +203,7 @@ PyTorch. No result needs a GPU.
 uv sync
 uv run pytest -q
 uv run python scripts/reproduce.py --check   # the headline tables
-uv run python scripts/link_study.py --check  # the link study
+uv run python scripts/link_study.py --check  # the link study, long
 ```
 
 Each `--check` compares the win counts with a committed file and fails on a difference. To make a
@@ -201,8 +211,8 @@ figure again, run its script in [`scripts/figures/`](scripts/figures) with `uv r
 
 | result | command | what you need | time |
 |---|---|---|---|
-| headline tables | `scripts/reproduce.py --check` | uv | about 1 minute |
-| link study | `scripts/link_study.py --check` | uv, 4 processor cores | about 2 minutes |
+| headline tables | `scripts/reproduce.py --check` | uv, 2 processor cores | about 5 minutes |
+| link study | `scripts/link_study.py --check` | uv, 2 processor cores | about 30 minutes |
 | table of all games | `uv run pe-games --episodes 200` | uv | about 8 minutes |
 | gate shares | `scripts/gate_shares.py` | uv | about 1 minute |
 | figures and animations | `scripts/figures/*.py` | uv and the committed data files | seconds each |

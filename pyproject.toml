@@ -1,7 +1,7 @@
 [project]
-name = "pursuit-evasion"
+name = "dogfight"
 version = "0.1.0"
-description = "2v2 3D pursuit-evasion: self-play RL policies gated by a py_trees behaviour tree"
+description = "dogfight, 2v2 3D pursuit-evasion: self-play RL policies gated by a py_trees behaviour tree"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [

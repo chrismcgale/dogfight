@@ -9,9 +9,9 @@ three games. What the present code shows:
   the law replaced what the gate added (§7.4).
 - **Link delay:** the win rate falls quickly with state latency. In `assault` the safety filter
   recovers part of it, and in `escort` it does not (§8.10).
-- **The new rule in `assault`:** its gain is +0.040 with no delay, and **0.015 or less from 10 ms
-  of link delay**. In `escort` the gain stays, from +0.180 at 0 ms to +0.065 at 120 ms.
-- **Open:** a behaviour clone in the `escort` fallback regime still adds +0.185 (§7.4).
+- **The new fallback rule:** +0.036 in `assault` and +0.100 in `escort`, as means over 8 seed blocks. In
+  `assault` the gain is about 0.02 at 20 ms of link delay and 0.01 or less from 40 ms (§8.10).
+- **Open:** a behaviour clone in the `escort` fallback regime still adds +0.190 (§7.4).
 
 What was found and then retracted, in order:
 
@@ -587,6 +587,12 @@ On block 30000+, `adaptive` against `park`: `assault` 0.790 vs 0.750, +0.040
 the law's default in both runtimes (parity exact; `fallback="park"`
 reproduces every earlier number in this document).
 
+**Correction: one block is not sufficient.** The values of block 30000 above are one sample. Over the 8 blocks
+of `scripts/blocks.py` (1600 episodes, means), `adaptive` against `park` is +0.036 in `assault` (blocks +0.010
+to +0.070) and +0.100 in `escort` (blocks +0.040 to +0.180). The `escort` value of +0.180 was the largest of the
+8 blocks. Over the same blocks, the shipped gate is -0.001 in `assault` and -0.058 in `escort` (blocks -0.105 to
+0.000), and the behaviour clone is +0.190. The table below and the DAgger iterations are still one block.
+
 The gate hands exactly these ticks to the policy, so the fix changes what the
 gate is worth. Re-measured on block 30000+ (gated minus the new scripted law,
 n = 200, paired):
@@ -964,31 +970,36 @@ would be the next test; neither is in reach of a fine-tune.
 
 ### 8.10 Latency and presets with the present rule
 
-`scripts/link_study.py` runs the old rule, the new rule and the new rule with the safety filter.
-n = 200 per cell, seeds 30000 to 30199, paired, attackers on a perfect link. The data file is
-[`data/link_study.json`](data/link_study.json).
+`scripts/link_study.py` runs the old rule, the new rule and the new rule with the safety filter. Each value is
+the mean of 8 blocks of 200 episodes, paired, with the attackers on a perfect link. The data file, with each
+block and exact intervals, is [`data/link_study.json`](data/link_study.json).
 
 ![latency study](figures/readme_latency.svg)
 
 | link | `assault` old / new / new + filter | `escort` old / new / new + filter |
 |---|---|---|
-| 0 ms | 0.750 / 0.790 / 0.780 | 0.420 / 0.600 / 0.560 |
-| 20 ms | 0.680 / 0.690 / 0.720 | 0.415 / 0.535 / 0.515 |
-| 40 ms | 0.525 / 0.525 / 0.575 | 0.355 / 0.485 / 0.470 |
-| 60 ms | 0.280 / 0.285 / 0.480 | 0.280 / 0.365 / 0.350 |
-| 80 ms | 0.115 / 0.115 / 0.350 | 0.215 / 0.285 / 0.300 |
-| 120 ms | 0.050 / 0.050 / 0.215 | 0.140 / 0.205 / 0.180 |
-| `vicon_lab` | 0.685 / 0.705 / 0.740 | 0.390 / 0.555 / 0.515 |
-| `vicon_busy` | 0.520 / 0.535 / 0.550 | 0.325 / 0.435 / 0.390 |
-| `field_degraded` | 0.145 / 0.140 / 0.140 | 0.110 / 0.185 / 0.175 |
+| 0 ms | 0.765 / 0.801 / 0.806 | 0.491 / 0.591 / 0.542 |
+| 20 ms | 0.655 / 0.679 / 0.709 | 0.439 / 0.514 / 0.489 |
+| 40 ms | 0.487 / 0.496 / 0.559 | 0.398 / 0.444 / 0.434 |
+| 60 ms | 0.269 / 0.271 / 0.454 | 0.327 / 0.364 / 0.352 |
+| 80 ms | 0.112 / 0.114 / 0.340 | 0.249 / 0.284 / 0.311 |
+| 120 ms | 0.061 / 0.061 / 0.226 | 0.175 / 0.211 / 0.226 |
+| `vicon_lab` | 0.669 / 0.702 / 0.716 | 0.432 / 0.530 / 0.491 |
+| `vicon_busy` | 0.485 / 0.507 / 0.544 | 0.356 / 0.440 / 0.406 |
+| `field_degraded` | 0.142 / 0.146 / 0.146 | 0.158 / 0.191 / 0.193 |
 
-- At a perfect link these values equal those of §7.4.
-- **`assault`:** the gain of the new rule is +0.040 at 0 ms, and 0.015 or less from 10 ms of link
-  delay. The filter adds +0.195 [+0.140, +0.255] at 60 ms and +0.235 [+0.175, +0.295] at 80 ms.
-- **`escort`:** the new rule stays ahead at each latency, from +0.180 at 0 ms to +0.065 at 120 ms.
-  The filter adds nothing that the interval can separate from zero, at any latency.
+- At a perfect link these values equal those of §7.4 over all blocks.
+- **The uplink delay of the presets has no effect.** The model applies uplink delay in whole control periods
+  of 60 ms, so 6 and 20 ms round to zero.
+- **`assault`:** the gain of the new rule is +0.036 at 0 ms, +0.024 at 20 ms and 0.011 or less from 30 ms. The
+  filter adds +0.183 at 60 ms and +0.226 at 80 ms.
+- **`escort`:** the mean gain of the new rule falls from +0.100 at 0 ms to +0.036 at 120 ms. The filter loses
+  0.049 without delay, and no latency shows a clear gain.
+- A state latency shorter than the period is a linear interpolation between two states. The fields that
+  cannot be interpolated, such as a stopped attacker, come from the older state. Before a repair they came
+  from the newer one, and §8.1 to §8.9 were measured before it.
 - This corrects §8.3 and §8.9 for `escort`: there the filter does not recover what latency costs.
-  In `assault` their conclusion on the filter holds. The clean-link cost is now -0.010.
+  In `assault` their conclusion on the filter holds.
 
 ## 9. Limitations & next
 

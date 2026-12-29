@@ -33,7 +33,7 @@ uv run python scripts/analysis/gate_vs_policy.py --game assault \
 uv run python -m pursuit_evasion.train.export_onnx models/assault_dagger.zip models/assault_dagger.onnx
 uv run pe-games --games tag assault escort --episodes 200   # cross-game tournament -> results/
 #   --update-writeup also replaces the tables in the writeup (pe-eval has the same flag)
-uv run python scripts/reproduce.py --check                   # headline numbers, ~1 min
+uv run python scripts/reproduce.py --check                   # headline numbers, ~5 min
 uv run pe-viz --game escort --controller bt --out escort.mp4
 uv run python -m pursuit_evasion.env.dump_arenas --check    # cpp/assets/*.xml are GENERATED
 ```
@@ -212,6 +212,12 @@ XML + a gate tree.
 
 ## Changelog / decisions (newest first)
 
+- **2026-12-29** **Claims are means over 8 seed blocks** (`scripts/blocks.py`).
+  One block is not sufficient: `escort` +0.180 (block 30000) was the largest of 8,
+  and the mean is +0.100. The repository is now `dogfight`; the Python package
+  stays `pursuit_evasion`. `LinkedController` now takes discrete fields from the
+  older sample, in both runtimes. `reproduce.py --check` takes about 5 minutes
+  and `link_study.py --check` about 30 minutes on 2 cores.
 - **2026-12-27** **Link study with the present fallback rule.**
   `scripts/link_study.py` (`--check`) writes `writeup/data/link_study.json`;
   writeup §8.10. In `escort` the safety filter does not recover what latency

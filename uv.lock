@@ -65,6 +65,52 @@ wheels = [
 ]
 
 [[package]]
+name = "dogfight"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [
+    { name = "gymnasium" },
+    { name = "imageio" },
+    { name = "imageio-ffmpeg" },
+    { name = "matplotlib" },
+    { name = "mujoco" },
+    { name = "numpy" },
+    { name = "onnx" },
+    { name = "onnxruntime" },
+    { name = "onnxscript" },
+    { name = "py-trees" },
+    { name = "stable-baselines3" },
+    { name = "tensorboard" },
+    { name = "torch", version = "2.14.0", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform == 'darwin'" },
+    { name = "torch", version = "2.14.0+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform != 'darwin'" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "gymnasium", specifier = ">=0.29" },
+    { name = "imageio", specifier = ">=2.34" },
+    { name = "imageio-ffmpeg", specifier = ">=0.4" },
+    { name = "matplotlib", specifier = ">=3.8" },
+    { name = "mujoco", specifier = ">=3.1" },
+    { name = "numpy", specifier = ">=1.26" },
+    { name = "onnx", specifier = ">=1.22.0" },
+    { name = "onnxruntime", specifier = ">=1.29.0" },
+    { name = "onnxscript", specifier = ">=0.7.1" },
+    { name = "py-trees", specifier = ">=2.2" },
+    { name = "stable-baselines3", specifier = ">=2.3" },
+    { name = "tensorboard", specifier = ">=2.16" },
+    { name = "torch", specifier = ">=2.7", index = "https://download.pytorch.org/whl/cpu" },
+]
+
+[package.metadata.requires-dev]
+dev = [{ name = "pytest", specifier = ">=9.1.1" }]
+
+[[package]]
 name = "etils"
 version = "1.14.0"
 source = { registry = "https://pypi.org/simple" }
@@ -505,52 +551,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/db/37/155788a0d8daded960375af604202805308169f9b859419ea0aa370946e2/protobuf-7.36.1-cp310-abi3-win_amd64.whl", hash = "sha256:51139351435d9b43d88a55eaa49fb6f737fbb478fb0cbf2cf694d1a04a9d3363", size = 456518, upload-time = "2026-08-31T22:40:02.494Z" },
     { url = "https://files.pythonhosted.org/packages/39/ca/c47f91d3cab175b01fd8c4f0d80fdf8613be876cc616e66ad281a59c5ddf/protobuf-7.36.1-py3-none-any.whl", hash = "sha256:7d951e46b3f963d6c264c367c437921de9d5aedd9c3f9612b9077736b4e3ad5c", size = 179813, upload-time = "2026-08-31T22:40:03.54Z" },
 ]
-
-[[package]]
-name = "pursuit-evasion"
-version = "0.1.0"
-source = { editable = "." }
-dependencies = [
-    { name = "gymnasium" },
-    { name = "imageio" },
-    { name = "imageio-ffmpeg" },
-    { name = "matplotlib" },
-    { name = "mujoco" },
-    { name = "numpy" },
-    { name = "onnx" },
-    { name = "onnxruntime" },
-    { name = "onnxscript" },
-    { name = "py-trees" },
-    { name = "stable-baselines3" },
-    { name = "tensorboard" },
-    { name = "torch", version = "2.14.0", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform == 'darwin'" },
-    { name = "torch", version = "2.14.0+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform != 'darwin'" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "pytest" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "gymnasium", specifier = ">=0.29" },
-    { name = "imageio", specifier = ">=2.34" },
-    { name = "imageio-ffmpeg", specifier = ">=0.4" },
-    { name = "matplotlib", specifier = ">=3.8" },
-    { name = "mujoco", specifier = ">=3.1" },
-    { name = "numpy", specifier = ">=1.26" },
-    { name = "onnx", specifier = ">=1.22.0" },
-    { name = "onnxruntime", specifier = ">=1.29.0" },
-    { name = "onnxscript", specifier = ">=0.7.1" },
-    { name = "py-trees", specifier = ">=2.2" },
-    { name = "stable-baselines3", specifier = ">=2.3" },
-    { name = "tensorboard", specifier = ">=2.16" },
-    { name = "torch", specifier = ">=2.7", index = "https://download.pytorch.org/whl/cpu" },
-]
-
-[package.metadata.requires-dev]
-dev = [{ name = "pytest", specifier = ">=9.1.1" }]
 
 [[package]]
 name = "py-trees"

@@ -1,4 +1,6 @@
-"""Headline figure: defender win rates and paired differences, with 95% intervals.
+"""Headline figure: defender win rates and paired differences over all seed blocks.
+
+A large dot is the mean over the blocks, and each small dot is one block.
 
 Source: scripts/reproduce_expected.json, which `scripts/reproduce.py --check` verifies.
 
@@ -18,16 +20,18 @@ DELTAS = [("new_law - old_law", "new rule - old rule", NEW_LAW),
 
 
 def rows(ax, items, labels):
-    """One dot and interval for each item: (value, (lo, hi), colour, text)."""
+    """One row for each item: (mean, value of each block, colour, text)."""
     for y, item in enumerate(items):
         if item is None:
             continue
-        value, (lo, hi), colour, text = item
-        ax.plot([lo, hi], [y, y], color=colour, lw=1.6)
-        ax.plot(value, y, "o", color=colour, ms=5)
-        # a negative difference has its label left of the interval, clear of the zero line
-        left = value < 0
-        ax.annotate(text, (lo if left else hi, y), xytext=(-5 if left else 5, 0),
+        mean, blocks, colour, text = item
+        # small fixed vertical offsets, so that equal blocks stay visible
+        offsets = [0.3 * (i / (len(blocks) - 1) - 0.5) for i in range(len(blocks))]
+        ax.plot(blocks, [y + d for d in offsets], "o", color=colour, ms=2.5, alpha=0.6, mew=0)
+        ax.plot(mean, y, "o", color=colour, ms=6)
+        # a negative mean has its label left of the dots, clear of the zero line
+        left = mean < 0
+        ax.annotate(text, (min(blocks) if left else max(blocks), y), xytext=(-6 if left else 6, 0),
                     textcoords="offset points", ha="right" if left else "left",
                     va="center", fontsize=8.5)
     ax.set_yticks(range(len(labels)), labels)
@@ -43,11 +47,13 @@ def main():
     for col, game in enumerate(("assault", "escort")):
         section = data["games"][game]
         rate, delta = axes[0, col], axes[1, col]
-        rows(rate, [(a["rate"], a["ci95"], c, f"{a['rate']:.3f}") if (a := section["arms"].get(k))
+        n = data["episodes"]
+        rows(rate, [(a["rate"], [w / n for w in a["wins"]], c, f"{a['rate']:.3f}")
+                    if (a := section["arms"].get(k))
                     else None for k, _, c in ARMS], [label for _, label, _ in ARMS])
         rate.set_title(f"({'ab'[col]}) {game}: defender win rate")
         rate.set_xlim(0.3, 1.0)
-        rows(delta, [(d["delta"], d["ci95"], c, f"{d['delta']:+.3f}")
+        rows(delta, [(d["delta"], d["blocks"], c, f"{d['delta']:+.3f}")
                      if (d := section["deltas"].get(k)) else None for k, _, c in DELTAS],
              [label for _, label, _ in DELTAS])
         delta.axvline(0, color=GREY, lw=0.8, ls="--")
