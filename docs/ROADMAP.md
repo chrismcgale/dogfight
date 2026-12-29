@@ -46,7 +46,7 @@ and what is broken.*
    aircraft up to 16. Re-measure on the ground station itself.
 7. Groot2: screenshot of the shipped trees + live-monitoring hookup.
 8. Repo hygiene: ~~CI~~ ~~remote~~ (done 2026-09-06:
-   `chrismcgale/pursuit-evasion`, public and MIT-licensed since 2026-11, CI
+   `chrismcgale/dogfight`, public and MIT-licensed since 2026-11, CI
    green including cross-runtime parity).
    ~~Parity for all games + gate~~, ~~models committed~~ (done 2026-09-30).
    Remaining: robustness figures in the writeup, explorer GIF in the README.

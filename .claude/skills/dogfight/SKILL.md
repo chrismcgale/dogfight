@@ -1,9 +1,9 @@
 ---
-name: pursuit-evasion
-description: Runbook for the 2v2 pursuit-evasion project — train, evaluate, build the C++ BT.CPP runtime, and cross-validate. Use when running, debugging, or extending this repo.
+name: dogfight
+description: Runbook for the dogfight project (2v2 pursuit-evasion) — train, evaluate, build the C++ BT.CPP runtime, and cross-validate. Use when running, debugging, or extending this repo.
 ---
 
-# pursuit-evasion runbook
+# dogfight runbook
 
 Architecture + invariants: see `CLAUDE.md` (don't duplicate here). Build plan +
 rubric mapping: `docs/PLAN.md`.
