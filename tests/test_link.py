@@ -6,6 +6,8 @@ be bit-identical, not merely close. If it ever isn't, the robustness curves stop
 being comparable to the headline results and the whole study is anchored to
 nothing.
 """
+import dataclasses
+
 import numpy as np
 import pytest
 
@@ -231,3 +233,27 @@ def test_tape_replays_the_live_stream():
     swaps = sum(1 for a, b in zip([["-1"] * 3] + rows, rows) if b[30] != "-1" and a[-3] == "-1")
     lost = sum(int(r[32]) for r in rows)
     assert link.stats() == {"dropouts": drops, "swaps": swaps, "lost_packets": lost, "ticks": n}
+
+
+def test_discrete_fields_come_from_the_older_sample():
+    """A stop inside the latency window is not yet known to the controller."""
+    core = PursuitEvasionCore(game=make_game("assault"), seed=0)
+    view, _ = core.reset(seed=0)
+
+    class Spy:
+        def reset(self):
+            pass
+
+        def act(self, v):
+            self.view = v
+            return np.zeros(6)
+
+    spy = Spy()
+    link = LinkedController(spy, LinkProfile(obs_latency_s=0.01), dt=0.06)
+    before = dataclasses.replace(view, opp_alive=np.array([True, True]))
+    after = dataclasses.replace(view, opp_alive=np.array([False, True]))
+    link.act(before)
+    link.act(after)
+    assert spy.view.opp_alive[0]
+    link.act(after)
+    assert not spy.view.opp_alive[0]

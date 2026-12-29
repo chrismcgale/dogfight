@@ -195,7 +195,7 @@ TeamView LinkedController::delayed(const TeamView& view) const {
   if (lo == hi) return a;
   const double w = 1.0 - frac;
   auto mix = [&](Vec3 x, Vec3 y) { return w * x + (1.0 - w) * y; };
-  TeamView out = a;   // discrete fields (alive, fuel, time) from the older sample
+  TeamView out = b;   // discrete fields (alive, fuel, time) from the older sample
   for (size_t i = 0; i < out.self_pos.size(); ++i) {
     out.self_pos[i] = mix(a.self_pos[i], b.self_pos[i]);
     out.self_vel[i] = mix(a.self_vel[i], b.self_vel[i]);

@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 
 from pursuit_evasion.env.games import make_game
-from pursuit_evasion.eval.robustness import (AXES, axis_profiles,
+from pursuit_evasion.eval.robustness import (AXES, axis_profiles, clopper_pearson, exact_paired_interval,
                                              control_rate_configs,
                                              latency_budget, paired_delta,
                                              wilson)
@@ -179,3 +179,15 @@ def test_control_rate_holds_missile_burn_time_constant():
         for period, _, spec in control_rate_configs(game):
             burn_s = spec.arena.evader_dyn.burn_steps * period
             assert abs(burn_s - base) <= period, (game, period, burn_s, base)
+
+
+def test_exact_intervals_against_closed_forms():
+    # With no success in n trials the upper limit solves (1 - p)^n = alpha / 2.
+    lo, hi = clopper_pearson(0, 200)
+    assert lo == 0.0
+    assert hi == pytest.approx(1 - 0.025 ** (1 / 200), abs=1e-9)
+    lo, hi = clopper_pearson(200, 200)
+    assert lo == pytest.approx(0.025 ** (1 / 200), abs=1e-9)
+    # No pair differs: the interval still has a width, on both sides.
+    lo, hi = exact_paired_interval(0, 0, 200)
+    assert lo == pytest.approx(-hi) and 0.02 < hi < 0.025

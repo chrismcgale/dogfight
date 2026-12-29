@@ -335,11 +335,11 @@ class LinkedController:
         b = self._views[n - 1 - hi]
         if a is b:
             return a
-        # a is older than b; we want the state `d` ticks back, i.e. between them
-        w = 1.0 - frac if lo != hi else 1.0
+        # a is newer than b; we want the state `d` ticks back, i.e. between them
+        w = 1.0 - frac
         mix = lambda x, y: w * np.asarray(x) + (1.0 - w) * np.asarray(y)
         return replace(
-            a,
+            b,
             self_pos=mix(a.self_pos, b.self_pos), self_vel=mix(a.self_vel, b.self_vel),
             opp_pos=mix(a.opp_pos, b.opp_pos), opp_vel=mix(a.opp_vel, b.opp_vel),
             asset_pos=None if a.asset_pos is None else mix(a.asset_pos, b.asset_pos),

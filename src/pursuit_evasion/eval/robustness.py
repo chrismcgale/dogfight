@@ -64,6 +64,42 @@ def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
     return (max(0.0, centre - half), min(1.0, centre + half))
 
 
+def _binomial_cdf(k: int, n: int, p: float) -> float:
+    if p <= 0.0:
+        return 1.0
+    if p >= 1.0:
+        return 1.0 if k >= n else 0.0
+    log = [math.lgamma(n + 1) - math.lgamma(i + 1) - math.lgamma(n - i + 1)
+           + i * math.log(p) + (n - i) * math.log1p(-p) for i in range(k + 1)]
+    return math.fsum(map(math.exp, log))
+
+
+def clopper_pearson(k: int, n: int, alpha: float = 0.05) -> tuple[float, float]:
+    """Exact interval for a binomial rate, by bisection on the CDF."""
+    def root(k_cdf: int, target: float) -> float:
+        lo, hi = 0.0, 1.0
+        for _ in range(50):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if _binomial_cdf(k_cdf, n, mid) > target else (lo, mid)
+        return (lo + hi) / 2
+
+    low = 0.0 if k == 0 else root(k - 1, 1 - alpha / 2)
+    high = 1.0 if k == n else root(k, alpha / 2)
+    return (low, high)
+
+
+def exact_paired_interval(gained: int, lost: int, n: int) -> tuple[float, float]:
+    """At least 95% interval for P(gain) - P(loss) over n paired episodes.
+
+    One exact interval at 97.5% for each of the two rates (Bonferroni). It is
+    conservative, and it keeps a width when no pair differs, where a percentile
+    bootstrap gives zero.
+    """
+    g_lo, g_hi = clopper_pearson(gained, n, 0.025)
+    l_lo, l_hi = clopper_pearson(lost, n, 0.025)
+    return (g_lo - l_hi, g_hi - l_lo)
+
+
 def paired_delta(a: list[bool], b: list[bool], n_boot: int = 10_000,
                  seed: int = 0) -> dict:
     """Bootstrap CI for mean(a) - mean(b) over PAIRED episodes.
