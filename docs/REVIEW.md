@@ -434,7 +434,7 @@ Core claims, each measured not assumed:
     §8, figures committed in `writeup/figures/` (regenerate with
     `scripts/analysis/robust_figures.py`; tables with `robust_report.py`).
 17. ~~No CI, no git remote~~ **Resolved 2026-09-06**: repo at
-    `github.com/chrismcgale/pursuit-evasion` (public and MIT-licensed since
+    `github.com/chrismcgale/dogfight` (public and MIT-licensed since
     2026-11; it was private when this item was written), CI green on ubuntu-latest
     (pytest, arena check, C++ build+tests against fetched ORT 1.29.0,
     cross-runtime parity via `scripts/check_parity.py` — parity also holds

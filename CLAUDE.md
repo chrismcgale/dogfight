@@ -1,14 +1,14 @@
-# CLAUDE.md — pursuit-evasion
+# CLAUDE.md: dogfight
 
 Always-on source of truth for architecture and invariants. Operational runbook
-lives in `.claude/skills/pursuit-evasion/SKILL.md`; the build plan and rubric
+lives in `.claude/skills/dogfight/SKILL.md`; the build plan and rubric
 mapping in `docs/PLAN.md`. **Current state + known issues: `docs/REVIEW.md`;
 direction (staged plan toward 2-4 real tinywhoops): `docs/ROADMAP.md`** — read
 those two before starting work in a fresh session.
 
 ## What this is
 
-A 2v2 3D pursuit-evasion testbed built to compare **hand-written behaviour trees**
+A 2v2 3D pursuit-evasion testbed (the Python package is `pursuit_evasion`) built to compare **hand-written behaviour trees**
 against **learned policies**, and to find **where the boundary between them
 actually is**. It spans a small but complete autonomy stack: env → scripted
 tactics → self-play RL → imitation learning + RL fine-tune → BT gating → safety
@@ -48,21 +48,18 @@ gate; pinned by `test_defender_gate_hands_over_nothing` in both runtimes. See
 `writeup/when-each-wins.md` §7 and `_defender_predicates`.
 
 **The defender law solves the intercept against the kill sphere**
-(`intercept_radius` 0.7 m = half the 1.4 m capture radius), not the point. The
-point solve called reachable geometry "infeasible"; fixing it lifted *scripted*
-assault 0.53 → 0.80 on held-out seeds, more than the old gate ever added. After
-it the gate still earned +0.05 (assault) / +0.075 (escort) — and that, too, was
-mostly a gap in the law: with no intercept it parked on a gate point at the
-asset's *current* position. Since 2026-11-03 the law's fallback is `adaptive`
-(pursue if the asset is static, guard its *predicted* position if it moves):
-scripted +0.040 assault / +0.180 escort on a fresh block, after which the
-shipped gate added nothing in assault and *lost* 0.105 in escort, because it
-overrode the better fallback with a policy cloned from the old one, so the RL
-branch was removed (writeup §7.4; `fallback="park"` reproduces older law
-numbers, and older gated numbers need the RL branch from git history).
-Lesson, twice: before gating a regime, check the scripted law is solving the
-right problem. Tag's `InterceptPursuers` still uses the point solve on purpose
-(calibrated baseline).
+(`intercept_radius` 0.7 m, half the 1.4 m capture radius), not the point. The
+point solve called reachable geometry "infeasible". Fixing it lifted *scripted*
+assault from 0.53 to 0.80 (one seed block, old fallback). The second fix was the
+fallback: with no intercept the law parked on a gate point at the asset's
+*current* position. The fallback is now `adaptive` (pursue if the asset is
+static, guard its *predicted* position if it moves). Means over 8 blocks of 200
+episodes: `adaptive` adds +0.036 in assault and +0.100 in escort, and the old RL
+gate on top of it gives -0.001 and -0.058. So the RL branch was removed (writeup
+§7.4; `fallback="park"` reproduces older law numbers, and older gated numbers
+need the RL branch from git history). Before you gate a regime, check that the
+scripted law solves the right problem. Tag's `InterceptPursuers` still uses the
+point solve on purpose (calibrated baseline).
 
 **The attacker gate hands over nothing, and that is measured too.** The same
 ablation on the evader/missile slot came out monotonically downhill (breach
